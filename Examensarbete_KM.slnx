@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="examensarbete_km.client/examensarbete_km.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Examensarbete_KM.Server/Examensarbete_KM.Server.csproj" />
+</Solution>
