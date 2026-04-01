@@ -1,3 +1,6 @@
+using examensarbete_km.infrastructure;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+
+// Database configuration
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+    throw new InvalidOperationException("Connection string 'BerryContext' not found");
+
+builder.Services.AddDbContext<BerryContext>(options
+    => options.UseSqlServer(connectionString));
+
 
 var app = builder.Build();
 
