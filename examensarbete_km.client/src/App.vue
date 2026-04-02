@@ -1,47 +1,42 @@
-<script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+<script setup>
+  import { useTheme } from 'vuetify'
+
+  const theme = useTheme()
+
+  // Funktion för att växla mellan dina teman
+  function toggleTheme() {
+    theme.global.name.value = theme.global.current.value.dark
+      ? 'customLightTheme'
+      : 'customDarkTheme'
+  }
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <v-app>
+    <v-main>
+      <v-container class="d-flex flex-column ga-4">
+        <h1 class="">BerryGO Första sida</h1>
+        <div class="text-h6">Aktivt tema: {{ theme.global.name.value }}</div>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-    </div>
-  </header>
+        <v-btn @click="toggleTheme" color="primary">
+          Växla Ljus / Mörk
+        </v-btn>
 
-  <main>
-    <TheWelcome />
-  </main>
+        <v-btn @click="theme.global.name.value = 'customDarkTheme'" color="secondary">
+          Ändra till Dark
+        </v-btn>
+
+        <v-card variant="elevated" class="pa-4 mt-4">
+          <v-card-title>Test-yta</v-card-title>
+          <v-card-text color="text-muted">
+            Här ser du hur "surface"-färgen ser ut mot "background"-färgen.
+          </v-card-text>
+        </v-card>
+
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
 
-<style scoped>
-header {
-  line-height: 1.5;
-}
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-</style>
