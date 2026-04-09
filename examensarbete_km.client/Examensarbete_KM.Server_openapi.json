@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Examensarbete_KM.Server | openapi",
-    "version": "1.0.0"
+    "title": "BerryGo",
+    "version": "v1"
   },
   "paths": {
     "/api/Test": {
