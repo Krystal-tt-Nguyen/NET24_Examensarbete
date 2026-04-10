@@ -18,11 +18,6 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<Target Name="GenerateFrontendClient" AfterTargets="OpenApiGenerateDocuments">
-		<Message Importance="high" Text="Backend build klar: Genererar nu frontend-klient i $(OpenApiDocumentsDirectory)..." />
-		<Exec Command="npm run codegen --prefix ../examensarbete_km.client" />
-	</Target>
-
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.4" />
 		<PackageReference Include="Microsoft.AspNetCore.SpaProxy">
@@ -41,5 +36,19 @@
 			<ReferenceOutputAssembly>false</ReferenceOutputAssembly>
 		</ProjectReference>
 		<ProjectReference Include="..\examensarbete_km.infrastructure\examensarbete_km.infrastructure.csproj" />
-	</ItemGroup>	
+	</ItemGroup>
+
+	<Target Name="GenerateFrontendClient" AfterTargets="Build">
+		<Message Importance="high" Text="Backend build klar: Genererar nu frontend-klient..." />
+		<!-- Vi lägger till en ping-paus bara för att ge filsystemet 1 sekund att hämta andan (Windows hack) -->
+		<Exec Command="ping 127.0.0.1 -n 2 > nul" />
+		<Exec Command="npm run codegen --prefix ../examensarbete_km.client"
+			  ConsoleToMSBuild="true"
+			  StandardOutputImportance="high">
+			<Output TaskParameter="ExitCode" PropertyName="NpmExitCode" />
+		</Exec>
+		<Error Condition="'$(NpmExitCode)' != '0'" Text="Frontend codegen misslyckades!" />
+	</Target>
+	
 </Project>
+

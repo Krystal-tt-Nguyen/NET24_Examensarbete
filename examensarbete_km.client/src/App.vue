@@ -1,7 +1,5 @@
 <script setup>
   import { useTheme } from 'vuetify'
-  import { TestService } from './api/services/TestService';
-  import { WeatherForecastService } from './api/services/WeatherForecastService';
   import { onMounted, ref } from 'vue'; 
 
   const theme = useTheme()
@@ -11,32 +9,9 @@
       : 'customDarkTheme'
   }
 
-  const forecasts = ref([]);
-  const fetchData = async () => {
-    try {
-      const response = await WeatherForecastService.getWeatherForecast();
-      forecasts.value = response;
-      console.log('Data hämtad:', response);
-    } catch (error) {
-      console.error('Kunde inte hämta data:', error);
-    }
-  };
+ 
 
-  const test = ref("");
-  const fetchTest = async () => {
-    try {
-      const response = await TestService.getApiTestGetTestAutoGenApi();
-      test.value = response;
-      console.log('Data hämtad: ', response);
-    } catch (error) {
-      console.error('Kunde inte hämta data:', error);
-    }
-  }
 
-  onMounted(() => {
-    fetchData();
-    fetchTest();
-  });
 
 </script>
 

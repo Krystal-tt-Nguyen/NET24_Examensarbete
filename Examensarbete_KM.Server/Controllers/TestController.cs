@@ -19,9 +19,15 @@ public class TestController : ControllerBase
         return "Autogenererad fil med automatiserad codegen funkar!";
     }
 
-    [HttpGet(nameof(TestAutomatedCodeGenWithCommand))]
-    public string TestAutomatedCodeGenWithCommand()
+    [HttpGet(nameof(TEST))]
+    public string TEST()
     {
-        return "Autogenererad fil med automatiserad codegen funkar också med command: dotnet build!";
+        return "Auto codegen";
+    }
+
+    [HttpGet(nameof(FinalTest))]
+    public string FinalTest()
+    {
+        return "Final test of automated npm run codegen";
     }
 }
