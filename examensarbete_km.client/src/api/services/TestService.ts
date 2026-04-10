@@ -30,10 +30,20 @@ export class TestService {
      * @returns string OK
      * @throws ApiError
      */
-    public static getApiTestTestAutomatedCodeGenWithCommand(): CancelablePromise<string> {
+    public static getApiTestTest(): CancelablePromise<string> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/Test/TestAutomatedCodeGenWithCommand',
+            url: '/api/Test/TEST',
+        });
+    }
+    /**
+     * @returns string OK
+     * @throws ApiError
+     */
+    public static getApiTestFinalTest(): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Test/FinalTest',
         });
     }
 }
