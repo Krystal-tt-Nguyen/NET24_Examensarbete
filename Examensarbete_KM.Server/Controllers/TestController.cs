@@ -7,9 +7,21 @@ namespace Examensarbete_KM.Server.Controllers;
 public class TestController : ControllerBase
 {
 
-    [HttpGet(Name = "GetTestAutoGenApi")]
+    [HttpGet("GetTestAutoGenApi")]
     public string TestAutoGenApi()
     {
         return "Autogenereradfil funkar!";
+    }
+
+    [HttpGet(nameof(TestAutomatedCodeGen))]
+    public string TestAutomatedCodeGen()
+    {
+        return "Autogenererad fil med automatiserad codegen funkar!";
+    }
+
+    [HttpGet(nameof(TestAutomatedCodeGenWithCommand))]
+    public string TestAutomatedCodeGenWithCommand()
+    {
+        return "Autogenererad fil med automatiserad codegen funkar också med command: dotnet build!";
     }
 }
