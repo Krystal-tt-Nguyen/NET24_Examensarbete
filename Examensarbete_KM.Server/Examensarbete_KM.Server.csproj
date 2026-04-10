@@ -16,8 +16,12 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-
 	</ItemGroup>
+
+	<Target Name="GenerateFrontendClient" AfterTargets="OpenApiGenerateDocuments">
+		<Message Importance="high" Text="Backend build klar: Genererar nu frontend-klient i $(OpenApiDocumentsDirectory)..." />
+		<Exec Command="npm run codegen --prefix ../examensarbete_km.client" />
+	</Target>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.4" />
@@ -37,7 +41,5 @@
 			<ReferenceOutputAssembly>false</ReferenceOutputAssembly>
 		</ProjectReference>
 		<ProjectReference Include="..\examensarbete_km.infrastructure\examensarbete_km.infrastructure.csproj" />
-	</ItemGroup>
-	
-
+	</ItemGroup>	
 </Project>
