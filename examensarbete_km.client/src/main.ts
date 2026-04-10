@@ -1,4 +1,3 @@
-//import './assets/main.css'
 import 'vuetify/styles' 
 
 import { createApp } from 'vue'
@@ -10,6 +9,7 @@ import '@fortawesome/fontawesome-free/css/all.css'
 import { aliases, fa } from 'vuetify/iconsets/fa'
 
 import App from './App.vue'
+import router from './router' 
 
 
 const customLightTheme = {
@@ -113,4 +113,4 @@ const vuetify = createVuetify({
 })
 
 const app = createApp(App)
-app.use(vuetify).mount('#app')
+app.use(router).use(vuetify).mount('#app')
