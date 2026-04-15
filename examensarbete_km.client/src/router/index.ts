@@ -10,6 +10,11 @@ const routes = [
     path: '/home',
     name: 'Home',
     component: () => import('../views/HomeView.vue')
+  },
+  {
+    path: '/signup',
+    name: 'Sign Up',
+    component: () => import('../components/SignUp.vue')
   }
 ]
 
