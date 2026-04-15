@@ -7,4 +7,7 @@
   <Project Path="examensarbete_km.domain/examensarbete_km.domain.csproj" Id="3dda51fb-0942-4d5b-96e8-b46ca09ac696" />
   <Project Path="examensarbete_km.infrastructure/examensarbete_km.infrastructure.csproj" Id="3fdae0f8-d160-40b3-8df9-bc49fa72bebd" />
   <Project Path="Examensarbete_KM.Server/Examensarbete_KM.Server.csproj" />
+  <Project Path="examensarbete_km.shared/examensarbete_km.shared.csproj" Id="49a7d743-755a-4bf1-a95a-9ab85b101ba7">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
 </Solution>
