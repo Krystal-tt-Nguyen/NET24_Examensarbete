@@ -17,7 +17,7 @@
       <v-app-bar-title>BerryGO</v-app-bar-title>
 
       <v-spacer></v-spacer>
-      <v-btn to="/" variant="text">Testsida</v-btn>
+      <v-btn to="/" variant="text">Landing page</v-btn>
       <v-btn to="/home" variant="text">Hem</v-btn>
 
       <v-btn @click="toggleTheme"
@@ -27,9 +27,7 @@
     </v-app-bar>
 
     <v-main>
-      <v-container>
-        <router-view />
-      </v-container>
+      <router-view />
     </v-main>
   </v-app>
 </template>

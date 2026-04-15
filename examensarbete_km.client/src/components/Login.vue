@@ -1,0 +1,161 @@
+<script setup>
+  import { ref } from 'vue'
+  import loginImage from '@/components/icons/forrestSunlight.jpg'
+
+  // Login form
+  const isFormValid = ref(false)
+  const email = ref('')
+  const password = ref('')
+
+  const emailRules = [
+   value => !!value || 'Ange din e-postadress',
+   value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Ange en giltig e-postadress'
+  ]
+
+  const passwordRules = [
+     value => !!value || 'Skriv in ett lösenord',
+     value => (value && value.length >= 6) || 'Lösenordet måste vara minst 6 tecken'
+  ]
+
+  // Snackbar
+  const showSnackbar = ref(false)
+  const snackbarText = ref('')
+  const timeout = ref(3000)
+
+  const login = () => {    
+    if (isFormValid.value) {
+      snackbarText.value = `${email.value}!`
+      showSnackbar.value = true
+      
+      // Implementera api anrop här ...
+    }
+  }
+
+</script>
+
+<template>
+  <v-container class="fill-height">
+    <v-row class="fill-height"
+           align="center"
+           justify="center">
+
+      <v-col cols="12" md="9" lg="8">
+        <v-card class="overflow-hidden rounded-lg"
+                elevation="12"
+                hover>
+          <v-row no-gutters class="login-row">
+
+            <!--Login image-->
+            <v-col cols="12" md="6" class="pa-0 d-flex">
+              <v-img :src="loginImage"
+                     class="login-image flex-grow-1"
+                     min-height="180"
+                     gradient="to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.6)"
+                     cover>
+
+                <div class="fill-height d-md-none d-flex align-end pa-4">
+                  <p class="login-hero-text text-white">
+                    <i class="fa-solid fa-map-pin"></i>
+                    Hitta skogens guld
+                  </p>
+                </div>
+              </v-img>
+            </v-col>
+
+            <!--Login inputform-->
+            <v-col cols="12" md="6" class="pa-5">
+              <h1 class="text-center on-surface">Logga in</h1>
+              <p class="login-subtitle text-muted text-center text-medium-emphasis">
+                Upptäck, markera och spara dina bärfynd i skogen
+              </p>
+
+              <v-form v-model="isFormValid" @submit.prevent="login">
+                <v-text-field v-model="email"
+                              label="Email"
+                              type="email"
+                              :rules="emailRules"
+                              variant="outlined"
+                              color="primary"
+                              prepend-inner-icon="fas fa-envelope"
+                              class="mb-3" />
+
+                <v-text-field v-model="password"
+                              label="Password"
+                              type="password"
+                              :rules="passwordRules"
+                              color="primary"
+                              prepend-inner-icon="fas fa-lock"
+                              variant="outlined" />
+
+                <v-btn type="submit"
+                       color="primary"
+                       block
+                       :disabled="!isFormValid"
+                       class="text-none font-weight-bold mt-4">
+                  Logga in
+                </v-btn>
+
+                <p class="signup-text-caption mt-6">
+                  Ny här?
+                  <router-link to="/signup">Skapa ett konto</router-link>
+                </p>
+              </v-form>
+            </v-col>
+
+          </v-row>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-snackbar v-model="showSnackbar"
+                color="success"
+                location="top end"
+                prepend-icon="fa-solid fa-circle-check"
+                :timeout="timeout"
+                title="Välkommen åter"
+                elevation="24"
+                rounded="pill">
+      {{ snackbarText }}
+    </v-snackbar>
+
+  </v-container>
+</template>
+
+<style scoped>  
+  .login-row {
+    min-height: 300px;
+  }
+
+  .login-image {
+    height: 180px;
+  }
+
+  @media (min-width: 960px) {
+    .login-image {
+      height: 100%;
+    }
+    .login-row {
+      max-height: 450px;
+    }
+  }
+
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .login-hero-text {
+    font-size: x-large;
+    font-style: oblique;
+  }
+
+  .login-subtitle {
+    font-size: small;
+    font-style: oblique;
+  }
+
+  .signup-text-caption {
+    font-size: small;
+    font-weight: 400;
+  }
+</style>
