@@ -11,13 +11,12 @@ import { aliases, fa } from 'vuetify/iconsets/fa'
 import App from './App.vue'
 import router from './router' 
 
-
 const customLightTheme = {
   dark: false,
   colors: {
     background: '#F0F5ED',
     surface: '#FFFFFF',
-    'surface-bright': '#FFFFFF',
+    'surface-bright': '#F7FAF6',
     'surface-light': '#F0F5ED',
     'surface-variant': '#E1E9DD',
     'on-surface-variant': '#232B20',
