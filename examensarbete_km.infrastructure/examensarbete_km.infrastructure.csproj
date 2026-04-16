@@ -16,11 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\examensarbete_km.application\examensarbete_km.application.csproj" />
     <ProjectReference Include="..\examensarbete_km.domain\examensarbete_km.domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Repositories\" />
   </ItemGroup>
 
 </Project>
