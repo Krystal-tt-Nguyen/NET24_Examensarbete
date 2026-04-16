@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { api } from '../api/api-client.ts';
+  import type { ApiError } from '../api/index.ts';
   import type { LoginDto } from '../api/models/LoginDto.ts';
   import loginImage from '@/components/icons/forrestSunlight.jpg'
   
@@ -11,7 +12,7 @@
     email: '',
     password: ''
   });
-
+ 
   const emailRules = [
    value => !!value || 'Ange din e-postadress',
    value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Ange en giltig e-postadress'
@@ -34,14 +35,15 @@
     try {
       const user = await api.User.postApiUserLogin(loginForm.value);     
 
-      snackbarText.value = `${user.username}!`
+      snackbarText.value = `${user.username}`
       showSnackbar.value = true;
       successSnackbar.value = true
       
-    } catch (error: any) {
-      const message = error?.response?.data ?? 'Något gick fel vid inloggning.'
-
-      snackbarText.value = message;
+    } catch (e: any) {
+      const error = e as ApiError;      
+      const errorMessage = error.body ?? 'Oväntat fel vid inloggning.';
+      
+      snackbarText.value = errorMessage;
       showSnackbar.value = true;
       successSnackbar.value = false;
     }
@@ -127,7 +129,7 @@
                 location="top end"
                 :prepend-icon="successSnackbar ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'"
                 :timeout="timeout"
-                :title="successSnackbar ? 'Välkommen tillbaka': 'Inloggning misslyckades'"
+                :title="successSnackbar ? 'Välkommen tillbaka!': 'Inloggning misslyckades!'"
                 elevation="24"
                 rounded="pill">
       {{ snackbarText }}

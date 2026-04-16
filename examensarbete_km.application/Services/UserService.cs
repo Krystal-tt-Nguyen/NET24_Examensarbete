@@ -11,16 +11,10 @@ public class UserService(IMapper mapper, IUserRepository userRepository) : IUser
     {
         var user = await userRepository.GetUserByEmailAsync(loginRequest.Email);
 
-        if (user is null)
+        if (user is null || user.PasswordHash != loginRequest.Password)
         {
-            return ServiceResult<UserDto>.Fail(ServiceError.NotFound, "Ingen användare hittades.");
-        }
-
-        // Använda vanlig password tills Hash-funktionen är på plats
-        if (user.PasswordHash != loginRequest.Password)
-        {
-            return ServiceResult<UserDto>.Fail(ServiceError.Forbidden, "Fel lösenord.");
-        }
+            return ServiceResult<UserDto>.Fail(ServiceError.Unauthorized, "Fel e-postadress eller lösenord.");
+        }        
 
         return ServiceResult<UserDto>.Ok(mapper.Map<UserDto>(user));
     }

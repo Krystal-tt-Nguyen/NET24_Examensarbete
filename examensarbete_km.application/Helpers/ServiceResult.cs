@@ -3,7 +3,8 @@ public enum ServiceError
 {
     None,
     NotFound,   
-    Forbidden
+    Forbidden,
+    Unauthorized
 }
 
 public class ServiceResult<T>

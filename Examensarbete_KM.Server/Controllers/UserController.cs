@@ -14,18 +14,7 @@ public class UserController(IUserService userService) : ControllerBase
     public async Task<IActionResult> Login(
         [FromBody] LoginDto request)
     {
-        var result = await userService.LoginAsync(request);
-        
-        if (result.Success)
-        {
-            return Ok(result.Data);
-        }
-
-        return result.Error switch
-        {
-            ServiceError.NotFound => NotFound(result.ErrorMessage),
-            ServiceError.Forbidden => StatusCode(403, result.ErrorMessage),
-            _ => BadRequest(result.ErrorMessage)
-        };
+        var result = await userService.LoginAsync(request);       
+        return result.Success ? Ok(result.Data) : Unauthorized(result.ErrorMessage);
     }
 }
