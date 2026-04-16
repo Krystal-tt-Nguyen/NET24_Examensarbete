@@ -1,4 +1,7 @@
+using examensarbete_km.application.Interfaces;
+using examensarbete_km.application.Services;
 using examensarbete_km.infrastructure;
+using examensarbete_km.infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -37,6 +40,12 @@ builder.Services.AddCors(options =>
                   .AllowAnyMethod();
         });
 });
+
+//Repositories
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+//Services
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 
