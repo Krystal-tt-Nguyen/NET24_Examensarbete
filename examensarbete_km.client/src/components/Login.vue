@@ -24,6 +24,7 @@
 
   // Snackbar
   const showSnackbar = ref(false)
+  const successSnackbar = ref(false)
   const snackbarText = ref('')
   const timeout = ref(3000)
 
@@ -33,16 +34,17 @@
     try {
       const user = await api.User.postApiUserLogin(loginForm.value);     
 
-      snackbarText.value = `${user.firstname}!`
-      showSnackbar.value = true
+      snackbarText.value = `${user.username}!`
+      showSnackbar.value = true;
+      successSnackbar.value = true
       
     } catch (error: any) {
-      const message = error?.response?.data || 'Något gick fel vid inloggning.'
+      const message = error?.response?.data ?? 'Något gick fel vid inloggning.'
 
       snackbarText.value = message;
       showSnackbar.value = true;
+      successSnackbar.value = false;
     }
-
   }
 
 </script>
@@ -68,7 +70,7 @@
                      cover>
 
                 <div class="fill-height d-md-none d-flex align-end pa-4">
-                  <p class="login-hero-text text-white">                    
+                  <p class="login-hero-text text-white">
                     Glöm aldrig ett bärställe igen
                   </p>
                 </div>
@@ -121,11 +123,11 @@
     </v-row>
 
     <v-snackbar v-model="showSnackbar"
-                color="success"
+                :color="successSnackbar ? 'success' : 'error'"
                 location="top end"
-                prepend-icon="fa-solid fa-circle-check"
+                :prepend-icon="successSnackbar ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'"
                 :timeout="timeout"
-                title="Välkommen tillbaka"
+                :title="successSnackbar ? 'Välkommen tillbaka': 'Inloggning misslyckades'"
                 elevation="24"
                 rounded="pill">
       {{ snackbarText }}
