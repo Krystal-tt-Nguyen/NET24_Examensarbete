@@ -1,13 +1,21 @@
-﻿using examensarbete_km.application.Interfaces;
+﻿using AutoMapper;
+using examensarbete_km.application.Helpers;
+using examensarbete_km.application.Interfaces;
+using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Services;
 
-public class UserService : IUserService
+public class UserService(IMapper mapper, IUserRepository userRepository) : IUserService
 {
-    private readonly IUserRepository _userRepository;
-
-    public UserService(IUserRepository userRepository)
+    public async Task<ServiceResult<UserDto>> LoginAsync(LoginDto loginRequest)
     {
-        _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
+        var user = await userRepository.GetUserByEmailAsync(loginRequest.Email);
+
+        if (user is null || user.PasswordHash != loginRequest.Password)
+        {
+            return ServiceResult<UserDto>.Fail(ServiceError.Unauthorized, "Fel e-postadress eller lösenord.");
+        }        
+
+        return ServiceResult<UserDto>.Ok(mapper.Map<UserDto>(user));
     }
 }

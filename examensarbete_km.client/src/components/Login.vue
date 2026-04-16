@@ -1,12 +1,18 @@
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { api } from '../api/api-client.ts';
+  import type { ApiError } from '../api/index.ts';
+  import type { LoginDto } from '../api/models/LoginDto.ts';
   import loginImage from '@/components/icons/forrestSunlight.jpg'
+  
 
-  // Login form
+  // Login inputform
   const isFormValid = ref(false)
-  const email = ref('')
-  const password = ref('')
-
+  const loginForm = ref<LoginDto>({
+    email: '',
+    password: ''
+  });
+ 
   const emailRules = [
    value => !!value || 'Ange din e-postadress',
    value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Ange en giltig e-postadress'
@@ -19,15 +25,27 @@
 
   // Snackbar
   const showSnackbar = ref(false)
+  const successSnackbar = ref(false)
   const snackbarText = ref('')
   const timeout = ref(3000)
 
-  const login = () => {    
-    if (isFormValid.value) {
-      snackbarText.value = `${email.value}!`
-      showSnackbar.value = true
+  const login = async () => {    
+    if (!isFormValid.value) return;
+
+    try {
+      const user = await api.User.postApiUserLogin(loginForm.value);     
+
+      snackbarText.value = `${user.username}`
+      showSnackbar.value = true;
+      successSnackbar.value = true
       
-      // Implementera api anrop här ...
+    } catch (e: any) {
+      const error = e as ApiError;      
+      const errorMessage = error.body ?? 'Oväntat fel vid inloggning.';
+      
+      snackbarText.value = errorMessage;
+      showSnackbar.value = true;
+      successSnackbar.value = false;
     }
   }
 
@@ -54,7 +72,7 @@
                      cover>
 
                 <div class="fill-height d-md-none d-flex align-end pa-4">
-                  <p class="login-hero-text text-white">                    
+                  <p class="login-hero-text text-white">
                     Glöm aldrig ett bärställe igen
                   </p>
                 </div>
@@ -69,7 +87,7 @@
               </p>
 
               <v-form v-model="isFormValid" @submit.prevent="login">
-                <v-text-field v-model="email"
+                <v-text-field v-model="loginForm.email"
                               label="Email"
                               type="email"
                               :rules="emailRules"
@@ -78,7 +96,7 @@
                               prepend-inner-icon="fas fa-envelope"
                               class="mb-3" />
 
-                <v-text-field v-model="password"
+                <v-text-field v-model="loginForm.password"
                               label="Password"
                               type="password"
                               :rules="passwordRules"
@@ -107,11 +125,11 @@
     </v-row>
 
     <v-snackbar v-model="showSnackbar"
-                color="success"
+                :color="successSnackbar ? 'success' : 'error'"
                 location="top end"
-                prepend-icon="fa-solid fa-circle-check"
+                :prepend-icon="successSnackbar ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'"
                 :timeout="timeout"
-                title="Välkommen tillbaka"
+                :title="successSnackbar ? 'Välkommen tillbaka!': 'Inloggning misslyckades!'"
                 elevation="24"
                 rounded="pill">
       {{ snackbarText }}
