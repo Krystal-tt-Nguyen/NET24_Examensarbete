@@ -3,6 +3,7 @@
 
 </script>
 
+<!--Första sidan användaren ser när hen är inloggad-->
 <template>
   <HelloWorld></HelloWorld>
 </template>

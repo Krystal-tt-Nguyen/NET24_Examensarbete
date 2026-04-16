@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
   import { ref } from 'vue'
   import { api } from '../api/api-client.ts';
   import type { LoginDto } from '../api/models/LoginDto.ts';
@@ -68,9 +68,8 @@
                      cover>
 
                 <div class="fill-height d-md-none d-flex align-end pa-4">
-                  <p class="login-hero-text text-white">
-                    <i class="fa-solid fa-map-pin"></i>
-                    Hitta skogens guld
+                  <p class="login-hero-text text-white">                    
+                    Glöm aldrig ett bärställe igen
                   </p>
                 </div>
               </v-img>
@@ -126,7 +125,7 @@
                 location="top end"
                 prepend-icon="fa-solid fa-circle-check"
                 :timeout="timeout"
-                title="Välkommen åter"
+                title="Välkommen tillbaka"
                 elevation="24"
                 rounded="pill">
       {{ snackbarText }}
