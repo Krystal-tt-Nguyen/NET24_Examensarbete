@@ -7,15 +7,20 @@ const routes = [
     component: () => import('../views/StartView.vue') 
   },
   {
-    path: '/home',
-    name: 'Home',
+    path: '/hem',
+    name: 'Hem',
     component: () => import('../views/HomeView.vue')
   },
   {
     path: '/signup',
     name: 'Sign Up',
     component: () => import('../components/SignUp.vue')
-  }
+  },
+  {
+    path: '/karta',
+    name: 'Karta',
+    component: () => import('../views/MapView.vue')
+  },
 ]
 
 const router = createRouter({
