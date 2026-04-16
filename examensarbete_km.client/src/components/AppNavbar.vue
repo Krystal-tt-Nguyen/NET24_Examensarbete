@@ -38,7 +38,7 @@
     <v-spacer></v-spacer>
 
     <div class="d-flex align-center">
-      <v-btn to="/home" variant="text" class="mx-1">Hem</v-btn>
+      <v-btn to="/hem" variant="text" class="mx-1">Hem</v-btn>
       <v-btn to="/karta" variant="text" class="mx-1">Karta</v-btn>
 
       <v-switch v-model="isDark"
