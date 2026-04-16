@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\examensarbete_km.domain\examensarbete_km.domain.csproj" />
     <ProjectReference Include="..\examensarbete_km.shared\examensarbete_km.shared.csproj" />
   </ItemGroup>
 

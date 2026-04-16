@@ -7,11 +7,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-//builder.Services.AddOpenApi("openapi");
 builder.Services.AddOpenApi("openapi", options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
@@ -35,17 +31,21 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("https://localhost:64713") // Din frontends URL
+            policy.WithOrigins("https://localhost:64713") // Frontends URL
                   .AllowAnyHeader()
                   .AllowAnyMethod();
         });
 });
 
-//Repositories
+// Automapper
+builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
+
+// Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-//Services
+// Services
 builder.Services.AddScoped<IUserService, UserService>();
+
 
 var app = builder.Build();
 

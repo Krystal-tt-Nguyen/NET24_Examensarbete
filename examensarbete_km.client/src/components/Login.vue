@@ -1,11 +1,16 @@
 <script setup>
   import { ref } from 'vue'
+  import { api } from '../api/api-client.ts';
+  import type { LoginDto } from '../api/models/LoginDto.ts';
   import loginImage from '@/components/icons/forrestSunlight.jpg'
+  
 
-  // Login form
+  // Login inputform
   const isFormValid = ref(false)
-  const email = ref('')
-  const password = ref('')
+  const loginForm = ref<LoginDto>({
+    email: '',
+    password: ''
+  });
 
   const emailRules = [
    value => !!value || 'Ange din e-postadress',
@@ -22,13 +27,22 @@
   const snackbarText = ref('')
   const timeout = ref(3000)
 
-  const login = () => {    
-    if (isFormValid.value) {
-      snackbarText.value = `${email.value}!`
+  const login = async () => {    
+    if (!isFormValid.value) return;
+
+    try {
+      const user = await api.User.postApiUserLogin(loginForm.value);     
+
+      snackbarText.value = `${user.firstname}!`
       showSnackbar.value = true
       
-      // Implementera api anrop här ...
+    } catch (error: any) {
+      const message = error?.response?.data || 'Något gick fel vid inloggning.'
+
+      snackbarText.value = message;
+      showSnackbar.value = true;
     }
+
   }
 
 </script>
@@ -70,7 +84,7 @@
               </p>
 
               <v-form v-model="isFormValid" @submit.prevent="login">
-                <v-text-field v-model="email"
+                <v-text-field v-model="loginForm.email"
                               label="Email"
                               type="email"
                               :rules="emailRules"
@@ -79,7 +93,7 @@
                               prepend-inner-icon="fas fa-envelope"
                               class="mb-3" />
 
-                <v-text-field v-model="password"
+                <v-text-field v-model="loginForm.password"
                               label="Password"
                               type="password"
                               :rules="passwordRules"
