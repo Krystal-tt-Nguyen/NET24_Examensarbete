@@ -1,16 +1,15 @@
 ﻿using examensarbete_km.application.Interfaces;
 using examensarbete_km.domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace examensarbete_km.infrastructure.Repositories;
 
-public class UserRepository : IUserRepository
+public class UserRepository(BerryContext context) : IUserRepository
 {
-    private readonly BerryContext _context;
-
-    public UserRepository(BerryContext context)
+    public async Task<User?> GetUserByEmailAsync(string email)
     {
-        this._context = context ?? throw new ArgumentNullException(nameof(context));
+        return await context.Users.FirstOrDefaultAsync(x => x.Email == email);
     }
 
     public async Task<User?> GetUserByEmail(string email)

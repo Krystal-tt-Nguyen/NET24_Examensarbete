@@ -2,8 +2,9 @@
 public enum ServiceError
 {
     None,
-    NotFound,
+    NotFound,   
     Forbidden,
+    Unauthorized,
     Conflict
 }
 
@@ -14,18 +15,16 @@ public class ServiceResult<T>
     public string ErrorMessage { get; set; } = string.Empty;
     public ServiceError Error { get; set; } = ServiceError.None;
 
-    private ServiceResult(T? data, bool success, string errorMessage, ServiceError error)
-    {
-        Data = data;
-        Success = success;
-        ErrorMessage = errorMessage;
-        Error = error;
-    }
+    //private ServiceResult(T? data, bool success, string errorMessage, ServiceError error)
+    //{
+    //    Data = data;
+    //    Success = success;
+    //    ErrorMessage = errorMessage;
+    //    Error = error;
+    //}
 
-    protected ServiceResult()
-    {
+    protected ServiceResult() { }
 
-    }
     public static ServiceResult<T> Ok(T data)
     {
         return new ServiceResult<T>
@@ -46,5 +45,5 @@ public class ServiceResult<T>
             ErrorMessage = errorMessage,
             Error = error
         };
-    }
+    }   
 }

@@ -6,19 +6,19 @@ using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Services;
 
-public class UserService : IUserService
+public class UserService(IMapper mapper, IUserRepository userRepository, IUserValidator userValidator) : IUserService
 {
-    private readonly IUserRepository _userRepository;
-    private readonly IUserValidator _userValidator;
-    private readonly IMapper _mapper;
-
-    public UserService(IUserRepository userRepository, IUserValidator userValidator, IMapper mapper)
+    public async Task<ServiceResult<UserDto>> LoginAsync(LoginDto loginRequest)
     {
-        _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
-        _userValidator = userValidator ?? throw new ArgumentNullException(nameof(userValidator));
-        this._mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
-    }
+        var user = await userRepository.GetUserByEmailAsync(loginRequest.Email);
 
+        if (user is null || user.PasswordHash != loginRequest.Password)
+        {
+            return ServiceResult<UserDto>.Fail(ServiceError.Unauthorized, "Fel e-postadress eller lösenord.");
+        }        
+
+        return ServiceResult<UserDto>.Ok(mapper.Map<UserDto>(user));
+    }
     public ServiceResult<UserDto> RegisterNewUser(UserToCreateDto userToCreate)
     {
         var emailResult = _userValidator.DoesEmailExist(userToCreate.Email);
