@@ -12,19 +12,17 @@ public class UserRepository(BerryContext context) : IUserRepository
         return await context.Users.FirstOrDefaultAsync(x => x.Email == email);
     }
 
-    public async Task<User?> GetUserByEmail(string email)
+    public async Task<User?> GetUserByUsernameAsync(string username)
     {
-        return await _context.Users.Where(u => u.Email == email).FirstOrDefaultAsync();
+        return await context.Users.Where(u => u.Username == username).FirstOrDefaultAsync();
     }
 
-    public async Task<User?> GetUserByUsername(string username)
+    public async Task<User> RegisterNewUserAsync(User user)
     {
-        return await _context.Users.Where(u => u.Username == username).FirstOrDefaultAsync();
-    }
+        await context.Users.AddAsync(user);
+        await context.SaveChangesAsync();
 
-    public async Task RegisterNewUser(User user)
-    {
-        _context.Users.Add(user);
+        return user;
 
     }
 }

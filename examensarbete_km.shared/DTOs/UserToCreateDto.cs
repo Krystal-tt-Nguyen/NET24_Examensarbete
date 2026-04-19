@@ -16,6 +16,6 @@ public class UserToCreateDto
     [Required(ErrorMessage = "Email är obligatoriskt")]
     public required string Email { get; set; }
 
-    [Required]
-    public HashCode Password { get; set; }
+    [Required(ErrorMessage = "Lösenord är obligatoriskt")]
+    public required string PasswordHash { get; set; }
 }

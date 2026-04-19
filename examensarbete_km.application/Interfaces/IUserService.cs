@@ -6,5 +6,5 @@ namespace examensarbete_km.application.Interfaces;
 public interface IUserService
 {
     Task<ServiceResult<UserDto>> LoginAsync(LoginDto loginRequest);
-    ServiceResult<UserDto> RegisterNewUser(UserToCreateDto userToCreate);
+    Task<ServiceResult<UserDto>> RegisterNewUserAsync(UserToCreateDto userToCreate);
 }

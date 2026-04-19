@@ -15,31 +15,23 @@ public class UserService(IMapper mapper, IUserRepository userRepository, IUserVa
         if (user is null || user.PasswordHash != loginRequest.Password)
         {
             return ServiceResult<UserDto>.Fail(ServiceError.Unauthorized, "Fel e-postadress eller lösenord.");
-        }        
+        }
 
         return ServiceResult<UserDto>.Ok(mapper.Map<UserDto>(user));
     }
-    public ServiceResult<UserDto> RegisterNewUser(UserToCreateDto userToCreate)
+    public async Task<ServiceResult<UserDto>> RegisterNewUserAsync(UserToCreateDto userToCreate)
     {
-        var emailResult = _userValidator.DoesEmailExist(userToCreate.Email);
+        var isUserValid = await userValidator.ValidateUserToRegister(userToCreate);
 
-        if (!emailResult.Valid)
+        if (!isUserValid.Valid)
         {
-            return ServiceResult<UserDto>.Fail(ServiceError.Conflict, emailResult.ErrorMessage);
+            return ServiceResult<UserDto>.Fail(ServiceError.Conflict, isUserValid.ErrorMessage);
         }
 
-        var usernameResult = _userValidator.DoesUsernameExist(userToCreate.Username);
+        var userEntity = mapper.Map<User>(userToCreate);
 
-        if (!usernameResult.Valid)
-        {
-            return ServiceResult<UserDto>.Fail(ServiceError.Conflict, usernameResult.ErrorMessage);
-        }
+        var createdUser = await userRepository.RegisterNewUserAsync(userEntity);
 
-        var userEntity = _mapper.Map<User>(userToCreate);
-
-        var createdUser = _userRepository.RegisterNewUser(userEntity);
-
-        return ServiceResult<UserDto>.Ok(_mapper.Map<UserDto>(createdUser));
-
+        return ServiceResult<UserDto>.Ok(mapper.Map<UserDto>(createdUser));
     }
 }

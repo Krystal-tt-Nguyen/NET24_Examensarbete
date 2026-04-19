@@ -10,5 +10,7 @@ public class UserProfile : Profile
     {
         CreateMap<UserDto, User>();
         CreateMap<User, UserDto>();
+        CreateMap<UserToCreateDto, User>();
+        CreateMap<User, UserToCreateDto>();
     }
 }

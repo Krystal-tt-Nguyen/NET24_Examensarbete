@@ -4,40 +4,36 @@ using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Validators;
 
-public class UserValidator : IUserValidator
+public class UserValidator(IUserRepository userRepository) : IUserValidator
 {
-    private readonly IUserRepository _userRepository;
-
-    public UserValidator(IUserRepository userRepository)
+    
+    private async Task<bool> DoesEmailExistAsync(string email)
     {
-        _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
+        var user = await userRepository.GetUserByEmailAsync(email);
+
+        return user != null;
     }
-    public ValidateResult DoesEmailExist(string email)
-    {
-        var user = _userRepository.GetUserByEmail(email);
 
-        if (user == null)
+    private async Task<bool> DoesUsernameExistAsync(string username)
+    {
+        var user = await userRepository.GetUserByUsernameAsync(username);
+
+        return user != null;
+    }
+
+    public async Task<ValidateResult> ValidateUserToRegister(UserToCreateDto userToCreate)
+    {
+        if (await DoesEmailExistAsync(userToCreate.Email))
         {
-            return ValidateResult.IsValid();
+            return ValidateResult.IsNotValid($"Användare med email {userToCreate.Email} finns redan.");
         }
 
-        return ValidateResult.IsNotValid($"Användare med email {email} finns redan.");
-    }
-
-    public ValidateResult DoesUsernameExist(string username)
-    {
-        var user = _userRepository.GetUserByUsername(username);
-
-        if (user == null)
+        if (await DoesUsernameExistAsync(userToCreate.Username))
         {
-            return ValidateResult.IsValid();
+            return ValidateResult.IsNotValid($"Användare med användarnamn {userToCreate.Username} finns redan.");
         }
 
-        return ValidateResult.IsNotValid($"Användare med användarnamn {username} finns redan.");
-    }
+        return ValidateResult.IsValid();
 
-    //public ValidateResult ValidateUserToRegister(UserToCreateDto userToCreate)
-    //{
-        
-    //}
+    }
 }
