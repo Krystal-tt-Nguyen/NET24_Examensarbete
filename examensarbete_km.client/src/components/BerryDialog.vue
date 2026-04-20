@@ -12,13 +12,15 @@
   const berryTypes = ref<BerryTypeDto[]>([]);
   const quantityTypes = ref<BerryQuantityDto[]>([]);
 
+  const today = new Date().toISOString().split('T')[0];
+
   const isFormValid = ref(false);
   const initialInputForm = {
     geojson: null,
     name: '',
     description: null,
     quantity: null,
-    dateFound: new Date().toISOString().substring(0, 10),
+    dateFound: today,
     berrytype: null,
     //userId: 
   };
@@ -149,8 +151,9 @@
             <v-text-field v-model="inputForm.dateFound"
                           label="Välj datum *"
                           type="date"
+                          :max="today"
                           variant="outlined"
-                          color="primary"
+                          color="primary"                          
                           :rules="formRules" />
           </v-col>
 
