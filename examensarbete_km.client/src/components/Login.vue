@@ -14,13 +14,13 @@
   });
  
   const emailRules = [
-   value => !!value || 'Ange din e-postadress',
-   value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Ange en giltig e-postadress'
+    (value: string | null | undefined) => !!value || 'Ange din e-postadress',
+    (value: string | null | undefined) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value ?? '') || 'Ange en giltig e-postadress'
   ]
 
   const passwordRules = [
-     value => !!value || 'Skriv in ett lösenord',
-     value => (value && value.length >= 6) || 'Lösenordet måste vara minst 6 tecken'
+    (value: string | null | undefined) => !!value || 'Skriv in ett lösenord',
+    (value: string | null | undefined) => (value && value.length >= 6) || 'Lösenordet måste vara minst 6 tecken'
   ]
 
   // Snackbar

@@ -1,5 +1,7 @@
 using examensarbete_km.application.Interfaces;
+using examensarbete_km.application.Profiles;
 using examensarbete_km.application.Services;
+using examensarbete_km.application.Validators;
 using examensarbete_km.infrastructure;
 using examensarbete_km.infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +48,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 // Services
 builder.Services.AddScoped<IUserService, UserService>();
 
+//Validators
+builder.Services.AddScoped<IUserValidator, UserValidator>();
 
 var app = builder.Build();
 

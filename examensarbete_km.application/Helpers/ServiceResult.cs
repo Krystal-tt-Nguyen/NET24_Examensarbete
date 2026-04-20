@@ -4,7 +4,8 @@ public enum ServiceError
     None,
     NotFound,   
     Forbidden,
-    Unauthorized
+    Unauthorized,
+    Conflict
 }
 
 public class ServiceResult<T>
