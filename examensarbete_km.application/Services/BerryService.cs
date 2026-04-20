@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using examensarbete_km.application.Helpers;
 using examensarbete_km.application.Interfaces;
+using examensarbete_km.domain.Enums;
 using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Services;
@@ -19,5 +20,24 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper) : IB
         var berryTypesListDto = mapper.Map<IEnumerable<BerryTypeDto>>(berryTypeList);
 
         return ServiceResult<IEnumerable<BerryTypeDto>>.Ok(berryTypesListDto);
+    }
+
+    public ServiceResult<IEnumerable<BerryQuantityDto>> GetBerryQuantityTypes()
+    {
+        var berryEnums = Enum.GetValues<BerryQuantity>()
+            .Select(value => new BerryQuantityDto
+            {
+                Id = (int)value,
+                Name = value switch
+                {
+                    BerryQuantity.Few => "Få",
+                    BerryQuantity.Some => "Några",
+                    BerryQuantity.Many => "Många",
+                    BerryQuantity.Massive => "Massor",
+                    _ => "Okänt"
+                }
+            });
+
+        return ServiceResult<IEnumerable<BerryQuantityDto>>.Ok(berryEnums);
     }
 }

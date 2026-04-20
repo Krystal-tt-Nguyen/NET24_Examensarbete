@@ -7,13 +7,21 @@ namespace Examensarbete_KM.Server.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[ProducesResponseType(typeof(IEnumerable<BerryTypeDto>), StatusCodes.Status200OK)]
 public class BerryController(IBerryService berryService) : ErrorHelper
 {
     [HttpGet(nameof(GetBerryTypes))]
+    [ProducesResponseType(typeof(IEnumerable<BerryTypeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBerryTypes()
     {
         var result = await berryService.GetBerryTypesAsync();
+        return FromResult(result);
+    }
+
+    [HttpGet(nameof(GetBerryQuantityTypes))]
+    [ProducesResponseType(typeof(IEnumerable<BerryQuantityDto>), StatusCodes.Status200OK)]
+    public IActionResult GetBerryQuantityTypes()
+    {
+        var result = berryService.GetBerryQuantityTypes();
         return FromResult(result);
     }
 }

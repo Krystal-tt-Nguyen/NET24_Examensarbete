@@ -3,15 +3,17 @@
   import { api } from '../api/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
+  import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
 
   const emit = defineEmits(
     ['update:modelValue']
   );
 
   const berryTypes = ref<BerryTypeDto[]>([]);
+  const quantityTypes = ref<BerryQuantityDto[]>([]);
 
   const isFormValid = ref(false);
-  const inputForm = reactive({
+  const initialInputForm = {
     geojson: null,
     name: '',
     description: null,
@@ -19,12 +21,17 @@
     dateFound: new Date().toISOString().substring(0, 10),
     berrytype: null,
     //userId: 
-  });
+  };
+  const inputForm = reactive({ ...initialInputForm });
 
   const formRules = [
     (value: string | null | undefined) => !!value || 'Fältet är obligatoriskt',
   ];
-  
+
+  const resetForm = () => {
+    Object.assign(inputForm, initialInputForm);
+  };
+
   const closeDialog = () => {
     emit('update:modelValue', false)
   }
@@ -39,23 +46,39 @@
 
     //anropa api och spara till db
 
+    resetForm();
     closeDialog();
   };
 
   const fetchBerryTypes = async () => {
     try {
       const response = await api.Berry.getApiBerryGetBerryTypes();
-
       if (response.length > 0) {
         berryTypes.value = response;
       }
     } catch (e: any) {
-      const error = e as ApiError;      
+      const error = e as ApiError;
+      const errorMessage = error.body ?? 'Oväntat fel uppstod vid hämtning av bärtyper.';
+      console.log(errorMessage);  
+    }
+  };
+
+  const fetchQuantityTypes = async () => {
+    try {
+      const response = await api.Berry.getApiBerryGetBerryQuantityTypes();
+      if (response.length > 0) {
+        quantityTypes.value = response;
+      }
+    } catch (e: any) {
+      const error = e as ApiError;
+      const errorMessage = error.body ?? 'Kunde inte hämta mängdalternativ för bärfynd.';
+      console.log(errorMessage);  
     }
   };
 
   onMounted(() => {
     fetchBerryTypes();
+    fetchQuantityTypes();
   });
 
 </script>
@@ -116,6 +139,9 @@
             <v-select v-model="inputForm.quantity"
                       label="Välj mängd *"
                       variant="outlined"
+                      :items="quantityTypes"
+                      item-title="name"
+                      item-value="id"
                       :rules="formRules" />
           </v-col>
 
