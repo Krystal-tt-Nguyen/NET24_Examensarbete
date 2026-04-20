@@ -20,7 +20,7 @@
             </a>
           </template>
         </v-tooltip>
-        <a href="https://www.linkedin.com/in/krystal-tt-nguyen" target="_blank">
+        <a href="https://www.linkedin.com/in/krystal-tt-nguyen" target="_blank" rel="noopener noreferrer">
           <v-btn icon
                  size="x-small"
                  variant="plain">
@@ -37,7 +37,7 @@
             </a>
           </template>
         </v-tooltip>
-        <a href="https://www.linkedin.com/in/mehri-jafari-14888515a" target="_blank">
+        <a href="https://www.linkedin.com/in/mehri-jafari-14888515a" target="_blank" rel="noopener noreferrer">
           <v-btn icon
                  size="x-small"
                  variant="plain">
