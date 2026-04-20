@@ -1,16 +1,19 @@
 <script setup lang="ts">
-  import { ref, reactive } from 'vue'
+  import { ref, reactive, onMounted } from 'vue'
+  import { api } from '../api/api-client.ts';
+  import type { ApiError } from '../api/index.ts';
+  import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
 
-  // props = data från parent (read-only i child)
-  // emit = events som child får skicka till parent (för att be om ändring)
   const emit = defineEmits(
     ['update:modelValue']
   );
 
+  const berryTypes = ref<BerryTypeDto[]>([]);
+
   const isFormValid = ref(false);
   const inputForm = reactive({
     geojson: null,
-    name: null,
+    name: '',
     description: null,
     quantity: null,
     dateFound: new Date().toISOString().substring(0, 10),
@@ -19,15 +22,14 @@
   });
 
   const formRules = [
-    value => !!value || 'Fältet är obligatoriskt',
+    (value: string | null | undefined) => !!value || 'Fältet är obligatoriskt',
   ];
   
-  
-  function closeDialog() {
+  const closeDialog = () => {
     emit('update:modelValue', false)
   }
 
-  function save() {
+  const save = async () => {
     if (!isFormValid.value) return;
 
     if (!inputForm.name || inputForm.name.trim() === '') {
@@ -35,10 +37,26 @@
       inputForm.name = `Nytt ${berrytype}ställe_${inputForm.dateFound}`;
     }
 
-    //anropa api och spara
-    
+    //anropa api och spara till db
+
     closeDialog();
-  }
+  };
+
+  const fetchBerryTypes = async () => {
+    try {
+      const response = await api.Berry.getApiBerryGetBerryTypes();
+
+      if (response.length > 0) {
+        berryTypes.value = response;
+      }
+    } catch (e: any) {
+      const error = e as ApiError;      
+    }
+  };
+
+  onMounted(() => {
+    fetchBerryTypes();
+  });
 
 </script>
 
@@ -88,7 +106,10 @@
             <v-select v-model="inputForm.berrytype"
                       label="Välj bärsort *"
                       variant="outlined"
-                      :rules="formRules" />
+                      :items="berryTypes"
+                      item-title="name"
+                      item-value="id"
+                      :rules="formRules"/>              
           </v-col>
 
           <v-col cols="12">
