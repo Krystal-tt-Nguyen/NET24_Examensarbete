@@ -27,7 +27,7 @@
 <template>
   <v-card color="surface"
           variant="text"
-          class="rounded-lg overflow-hidden">
+          class="rounded-lg overflow-hidden border">
    
     <v-list lines="one">
       <v-row no-gutters>
@@ -40,7 +40,7 @@
               <v-avatar size="14" :color="berry.colorCode" class="mr-2"></v-avatar>
             </template>
 
-            <v-list-item-title class="text-title-small">
+            <v-list-item-title class="text-body-small text-text-muted">
               {{ berry.name }}
             </v-list-item-title>
           </v-list-item>

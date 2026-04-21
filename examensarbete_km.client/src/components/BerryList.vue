@@ -7,56 +7,81 @@
   ])
 
   // Hämta data från api här ...
+  // lägg till metoder för att: navigera till fynd, ta bort och redigera
 
 </script>
 
 <template>
-  <v-card>
-    <v-item-group class="pa-4 border-b bg-grey-lighten-4 rounded-t-lg">
-      <v-row class="text-subtitle-2 font-weight-bold">
-        <v-col cols="1"></v-col> <!--förstoringsglaset-->
+  <v-card variant="flat" class="border">
+    <v-item-group class="pa-4 border-b bg-surface-variant text-on-surface-variant rounded-t-lg">
+
+      <!--Rubrik-->
+      <v-row class="text-title-medium font-weight-bold">
+        <v-col cols="1"></v-col>
         <v-col cols="2">NAMN</v-col>
         <v-col cols="2">TYP</v-col>
         <v-col cols="2">MÄNGD</v-col>
         <v-col cols="3">BESKRIVNING</v-col>
-        <v-col cols="2"></v-col> <!--redigera/ta bort-->
+        <v-col cols="2"></v-col>
       </v-row>
     </v-item-group>
 
+    <!--Data bärfynd-->
     <v-list class="pa-0">
-      <v-list-item v-for="test in testData" :key="test.id" class="border-b">
+      <v-list-item v-for="test in testData"
+                   :key="test.id"
+                   class="border-b">
         <v-row align="center" no-gutters>
           <v-col cols="1">
-            <v-btn icon="fa-solid fa-map-location-dot" variant="text" size="x-small" color="primary"></v-btn>
+            <v-btn icon="fa-solid fa-magnifying-glass"
+                   variant="text"
+                   size="x-small"
+                   color="info" />
           </v-col>
 
-          <v-col cols="2" class="font-weight-medium">
+          <v-col cols="2"
+                 class="text-body-medium text-on-surface">
             {{ test.name }}
           </v-col>
 
-          <v-col cols="2" class="d-flex align-center">
-            <v-avatar size="10" :color="test.color" class="mr-2" />
-            <span class="text-body-2">{{ test.berryType }}</span>
+          <v-col cols="2"
+                 class="d-flex align-center">
+            <v-avatar :color="test.color"
+                      size="10"
+                      class="mr-2" />
+            <span class="text-body-medium text-on-surface">{{ test.berryType }}</span>
           </v-col>
 
-          <v-col cols="2" class="text-body-2">
+          <v-col cols="2" class="text-body-medium text-on-surface">
             {{ test.quantity }}
           </v-col>
 
-          <v-col cols="3" class="text-body-2 text-truncate">
+          <v-col cols="3" class="text-body-medium text-on-surface text-truncate">
             {{ test.description }}
           </v-col>
 
-          <v-col cols="2">
-            <v-btn icon="fa-solid fa-pen-to-square" variant="text" size="small" color="grey-darken-1"></v-btn>
-            <v-btn icon="fa-solid fa-trash-can" variant="text" size="small" color="error"></v-btn>
+          <v-col cols="2"
+                 class="text-right">
+            <v-btn icon="fa-solid fa-pen-to-square"
+                   variant="text"
+                   size="x-small"
+                   color="secondary" />
+
+            <v-btn icon="fa-solid fa-floppy-disk"
+                   variant="text"
+                   size="x-small"
+                   color="success" />
+
+            <v-btn icon="fa-solid fa-trash-can"
+                   variant="text"
+                   size="x-small"
+                   color="error" />
           </v-col>
 
         </v-row>
       </v-list-item>
     </v-list>
   </v-card>
-    
 </template>
 
 <style scoped>
