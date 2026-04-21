@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import BerryDialog from '../components/BerryDialog.vue'
-  import BerryGuide from '../components/BerryGuide.vue'
+  import BerryList from '../components/BerryList.vue'
 
   const isBerryDialogOpen = ref(false);
 
@@ -18,6 +18,6 @@
   </v-btn>
   <BerryDialog v-model="isBerryDialogOpen"/>
  
-  <BerryGuide/>
+  <BerryList/>
 
 </template>

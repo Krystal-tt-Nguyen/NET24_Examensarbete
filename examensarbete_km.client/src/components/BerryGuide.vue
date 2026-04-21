@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, onMounted } from 'vue'
+  import { ref, onMounted } from 'vue';
   import { api } from '../api/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
@@ -26,19 +26,18 @@
 
 <template>
   <v-card color="surface"
+          variant="text"
           class="rounded-lg overflow-hidden">
-
-    <v-card-title class="text-secondary legend-title">Legend</v-card-title>
-
+   
     <v-list lines="one">
       <v-row no-gutters>
         <v-col v-for="berry in berryTypes"
                :key="berry.name"
-               cols="6">
+               cols="6" md="4">
 
           <v-list-item>
             <template #prepend>
-              <v-avatar size="12" :color="berry.colorCode" class="mr-2"></v-avatar>
+              <v-avatar size="14" :color="berry.colorCode" class="mr-2"></v-avatar>
             </template>
 
             <v-list-item-title class="text-title-small">
@@ -48,14 +47,6 @@
         </v-col>
       </v-row>
     </v-list>
-
   </v-card>
 </template>
 
-<style>
-  .legend-title {
-    min-height: 40px;
-    opacity: 0.9;
-    font-weight: 600;
-  }
-</style>
