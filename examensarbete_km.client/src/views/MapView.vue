@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import BerryDialog from '../components/BerryDialog.vue'
+  import BerryGuide from '../components/BerryGuide.vue'
 
   const isBerryDialogOpen = ref(false);
 
@@ -16,5 +17,7 @@
     Lägg till bärfynd
   </v-btn>
   <BerryDialog v-model="isBerryDialogOpen"/>
+ 
+  <BerryGuide/>
 
 </template>
