@@ -1,0 +1,27 @@
+﻿using examensarbete_km.application.Interfaces;
+using examensarbete_km.shared.DTOs;
+using Examensarbete_KM.Server.Helpers;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Examensarbete_KM.Server.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class BerryController(IBerryService berryService) : ErrorHelper
+{
+    [HttpGet(nameof(GetBerryTypes))]
+    [ProducesResponseType(typeof(IEnumerable<BerryTypeDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetBerryTypes()
+    {
+        var result = await berryService.GetBerryTypesAsync();
+        return FromResult(result);
+    }
+
+    [HttpGet(nameof(GetBerryQuantityTypes))]
+    [ProducesResponseType(typeof(IEnumerable<BerryQuantityDto>), StatusCodes.Status200OK)]
+    public IActionResult GetBerryQuantityTypes()
+    {
+        var result = berryService.GetBerryQuantityTypes();
+        return FromResult(result);
+    }
+}

@@ -43,9 +43,11 @@ builder.Services.AddCors(options =>
 builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
 
 // Repositories
+builder.Services.AddScoped<IBerryRepository, BerryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 // Services
+builder.Services.AddScoped<IBerryService, BerryService>();
 builder.Services.AddScoped<IUserService, UserService>();
 
 //Validators
