@@ -7,11 +7,17 @@
 </script>
 
 <template>
-  <v-container class="bg-surface-variant">
+  <v-container>
     <v-row>
-      <v-col cols="12" md="5"><BerryMapList/></v-col>
+      <v-col cols="12" md="5">lista</v-col>
       <v-col cols="12" md="7"><BerryMap></BerryMap></v-col>
     </v-row>
+    <v-row>
+      <v-col cols="12" md="12">
+        <BerryMapList />
+      </v-col>
+    </v-row>
+    
   </v-container>
 </template>
 
