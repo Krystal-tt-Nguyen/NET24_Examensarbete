@@ -14,10 +14,10 @@ public class BerryLocation
 
     public virtual int QuantityId { get; set; }
     [NotMapped]
-    [EnumDataType(typeof(Quantity))]
-    public Quantity Quantity
+    [EnumDataType(typeof(BerryQuantity))]
+    public BerryQuantity Quantity
     {
-        get { return (Quantity)this.QuantityId; }
+        get { return (BerryQuantity)this.QuantityId; }
         set { this.QuantityId = (int)value; }
     }
 

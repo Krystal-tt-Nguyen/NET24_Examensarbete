@@ -1,0 +1,10 @@
+﻿using examensarbete_km.application.Helpers;
+using examensarbete_km.shared.DTOs;
+
+namespace examensarbete_km.application.Interfaces;
+
+public interface IBerryService
+{
+    Task<ServiceResult<IEnumerable<BerryTypeDto>>> GetBerryTypesAsync();
+    ServiceResult<IEnumerable<BerryQuantityDto>> GetBerryQuantityTypes();
+}
