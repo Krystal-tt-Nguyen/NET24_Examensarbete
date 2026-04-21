@@ -3,7 +3,7 @@
   import { api } from '../api/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { UserToCreateDto } from '../api/models/UserToCreateDto.ts';
-  import berries from '@/components/icons/berries.jpg';
+  import signupImage from '@/components/icons/signupImage.jpg';
 
   const isFormValid = ref(false);
   const registerForm = ref<UserToCreateDto>({
@@ -73,7 +73,7 @@
                 hover>
           <v-row no-gutters class="login-row">
             <v-col cols="12" md="6" class="pa-0 d-flex">
-              <v-img :src="berries"
+              <v-img :src="signupImage"
                      class="login-image flex-grow-1"
                      min-height="180"
                      gradient="to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.6)"
