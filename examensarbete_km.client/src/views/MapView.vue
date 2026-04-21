@@ -3,7 +3,7 @@
   import BerryDialog from '../components/BerryDialog.vue'
   import BerryMap from '../components/BerryMap.vue';
 
-  const isBerryDialogOpen = ref(false);
+/*  const isBerryDialogOpen = ref(false);*/
 
 </script>
 
@@ -11,12 +11,12 @@
   <p>Testsida för karta</p>
 
   <!--Dialog för att registrera bärfynd-->
-  <v-btn @click="isBerryDialogOpen = true"
+  <!--<v-btn @click="isBerryDialogOpen = true"
          prepend-icon="fa-solid fa-circle-plus"
          color="primary">
     Lägg till bärfynd
-  </v-btn>
-  <BerryDialog v-model="isBerryDialogOpen"/>
+  </v-btn>-->
+  <!--<BerryDialog v-model="isBerryDialogOpen"/>-->
 
   <v-container class="bg-surface-variant">
     <v-row>

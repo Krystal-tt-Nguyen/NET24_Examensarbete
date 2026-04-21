@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using examensarbete_km.application.Helpers;
 using examensarbete_km.application.Interfaces;
+using examensarbete_km.domain.Entities;
 using examensarbete_km.domain.Enums;
 using examensarbete_km.shared.DTOs;
 
@@ -39,5 +40,14 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper) : IB
             });
 
         return ServiceResult<IEnumerable<BerryQuantityDto>>.Ok(berryEnums);
+    }
+
+    public async Task<ServiceResult<BerryLocationDto>> AddNewBerryLocationAsync(BerryLocationToCreateDto berryLocationToCreateDto)
+    {
+        var berryLocationEntity = mapper.Map<BerryLocation>(berryLocationToCreateDto);
+
+        var createdBerryLocation = await berryRepository.AddNewBerryLocationAsync(berryLocationEntity);
+
+        return ServiceResult<BerryLocationDto>.Ok(mapper.Map<BerryLocationDto>(createdBerryLocation));
     }
 }

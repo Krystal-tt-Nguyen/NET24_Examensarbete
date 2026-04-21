@@ -1,9 +1,11 @@
 ﻿using examensarbete_km.domain.Entities;
+using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Interfaces;
 
 public interface IBerryRepository
 {
     Task<IEnumerable<BerryType?>> GetBerryTypesAsync();
+    Task<BerryLocation> AddNewBerryLocationAsync(BerryLocation berryLocation);
 }
 

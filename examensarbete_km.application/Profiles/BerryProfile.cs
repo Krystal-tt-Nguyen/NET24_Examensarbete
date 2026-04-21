@@ -9,5 +9,7 @@ public class BerryProfile : Profile
     public BerryProfile()
     {
         CreateMap<BerryType, BerryTypeDto>();
+        CreateMap<BerryLocationToCreateDto, BerryLocation>();
+        CreateMap<BerryLocation, BerryLocationDto>();
     }
 }

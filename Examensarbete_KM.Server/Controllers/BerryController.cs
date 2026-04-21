@@ -24,4 +24,12 @@ public class BerryController(IBerryService berryService) : ErrorHelper
         var result = berryService.GetBerryQuantityTypes();
         return FromResult(result);
     }
+
+    [HttpPost(nameof(AddNewBerryLocation))]
+    public async Task<IActionResult> AddNewBerryLocation([FromBody] BerryLocationToCreateDto dto)
+    {
+        var result = await berryService.AddNewBerryLocationAsync(dto);
+
+        return FromResult(result);
+    }
 }

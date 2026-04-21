@@ -1,13 +1,26 @@
 <script setup lang="ts">
-  import { ref, reactive, onMounted } from 'vue'
+  import { ref, reactive, onMounted, watch } from 'vue'
   import { api } from '../api/api-client.ts';
-  import type { ApiError } from '../api/index.ts';
+  import type { ApiError} from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
+  import type { BerryLocationToCreateDto } from '../api/models/BerryLocationToCreateDto.ts';
+
+
+  const props = defineProps<{
+    modelValue: boolean,
+    geojson: object | null | undefined
+  }>();
 
   const emit = defineEmits(
-    ['update:modelValue']
+    ['update:modelValue', 'saved']
   );
+
+  watch(() => props.modelValue, (isOpen) => {
+    if (isOpen && props.geojson) {
+      inputForm.geoJSON = props.geojson;
+    }
+  });
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const quantityTypes = ref<BerryQuantityDto[]>([]);
@@ -15,15 +28,35 @@
   const today = new Date().toISOString().split('T')[0];
 
   const isFormValid = ref(false);
-  const initialInputForm = {
-    geojson: null,
+
+  const initialInputForm: {
+    geoJSON: object | null,
+    name: string,
+    description: string | null,
+    quantityId: number | null,
+    dateFound: string | undefined,
+    berryTypeId: number | null,
+    userId: number | null,
+  } = {
+    geoJSON: null,
     name: '',
     description: null,
-    quantity: null,
+    quantityId: null,
     dateFound: today,
-    berrytype: null,
-    //userId: 
+    berryTypeId: null,
+    userId: 1,
   };
+
+  const newBerryLocation = ref<BerryLocationToCreateDto>({
+    geoJSON: '',
+    name: '',
+    description: null,
+    quantityId: '',
+    dateFound: '',
+    userId: '',
+    berryTypeId: '',
+  })
+
   const inputForm = reactive({ ...initialInputForm });
 
   const formRules = [
@@ -42,15 +75,25 @@
     if (!isFormValid.value) return;
 
     if (!inputForm.name || inputForm.name.trim() === '') {
-      const berrytype = inputForm.berrytype || 'bärställe';
+      const berrytype = inputForm.berryTypeId || 'bärställe';
       inputForm.name = `Nytt ${berrytype}ställe_${inputForm.dateFound}`;
     }
 
-    //anropa api och spara till db
-
+    saveToDatabase();
+    emit('saved', { berryTypeId: inputForm.berryTypeId });
     resetForm();
     closeDialog();
   };
+
+  const saveToDatabase = async () => {
+    Object.assign(newBerryLocation.value, inputForm);
+    newBerryLocation.value.geoJSON = JSON.stringify(inputForm.geoJSON);
+    try {
+      const response = await api.Berry.postApiBerryAddNewBerryLocation(newBerryLocation.value!);
+    } catch (e: any) {
+      console.log('Gick ej att lägga till bärställe...');
+    }
+  }
 
   const fetchBerryTypes = async () => {
     try {
@@ -86,7 +129,9 @@
 </script>
 
 <template>
-  <v-dialog max-width="480"
+  <v-dialog :model-value="props.modelValue"
+            @update:model-value="val => emit('update:modelValue', val)"
+            max-width="480"
             :fullscreen="$vuetify.display.smAndDown"
             persistent>
     <v-card color="surface"
@@ -128,7 +173,7 @@
           </v-col>
 
           <v-col cols="12">
-            <v-select v-model="inputForm.berrytype"
+            <v-select v-model="inputForm.berryTypeId"
                       label="Välj bärsort *"
                       variant="outlined"
                       :items="berryTypes"
@@ -138,7 +183,7 @@
           </v-col>
 
           <v-col cols="12">
-            <v-select v-model="inputForm.quantity"
+            <v-select v-model="inputForm.quantityId"
                       label="Välj mängd *"
                       variant="outlined"
                       :items="quantityTypes"
