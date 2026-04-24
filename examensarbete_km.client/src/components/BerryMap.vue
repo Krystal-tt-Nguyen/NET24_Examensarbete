@@ -1,14 +1,16 @@
 <script setup lang="ts">
   import Map from 'ol/Map';
   import View from 'ol/View';
-  import TileLayer from 'ol/layer/Tile';
   import 'ol/ol.css';
+  import TileLayer from 'ol/layer/Tile';
   import { fromLonLat } from 'ol/proj';
   import { OSM } from 'ol/source';
   import { computed, onMounted, ref } from 'vue';
   import VectorLayer from 'ol/layer/Vector';
   import VectorSource from 'ol/source/Vector';
+  import { StyleFunction } from 'ol/style/Style';
   import Feature from 'ol/Feature';
+  import FeatureLike from 'ol/Feature';
   import Point from 'ol/geom/Point';
   import Polygon from 'ol/geom/Polygon';
   import Style from 'ol/style/Style';
@@ -28,20 +30,16 @@
   const vectorSource = new VectorSource();
   const lastDrawnFeature = ref<Feature | null>(null);
 
-  const featureStyle = (feature: Feature) => {
-    const geometry = feature.getGeometry();
-    const geometryType = geometry?.getType();
-
+  const applyfeatureStyle: StyleFunction = (feature: FeatureLike): Style | Style[] | undefined => {
+    const geometryType = feature.getGeometry()?.getType();
     const berryTypeId = feature.get('berryTypeId');
-    const berryColor = berryTypes.value.find(b => b.id === berryTypeId)?.colorCode ?? '#e743c';
 
-    if (geometryType === 'Point') {
-      const type = feature.get('type') || 'default';
-      const config = { icon: '\uf3c5', color: '#e743c' };
+    const defaultColor = '#999999';
+    const berryColor = berryTypes.value?.find(b => b.id === berryTypeId)?.colorCode ?? defaultColor;
 
-      return new Style({
+    const pointStyle = new Style({
         text: new Text({
-          text: config.icon,
+          text: '\uf3c5',
           font: '900 20px "Font Awesome 7 Free"',
           textAlign: 'center',
           textBaseline: 'bottom',
@@ -49,11 +47,9 @@
             color: berryColor
           })
         })
-      });
-    }
+    });
 
-    if (geometryType === 'Polygon') {
-      return new Style({
+    const polygonStyle = new Style({
         fill: new Fill({
           color: berryColor + '33'
         }),
@@ -61,13 +57,34 @@
           color: berryColor,
           width: 2
         })
-      });
+    });
+
+    const defaultStyle = new Style({
+        text: new Text({
+          text: '\uf059',
+          font: '900 20px "Font Awesome 7 Free"',
+          textAlign: 'center',
+          textBaseline: 'bottom',
+          fill: new Fill({
+            color: defaultColor
+          })
+      })
+    });
+
+    if (!geometryType) return defaultStyle;
+    switch (geometryType) {
+      case 'Point':
+        return pointStyle;
+      case 'Polygon':
+        return polygonStyle;
+      default:
+        return defaultStyle;
     }
-  }
+  } 
 
   const vectorLayer = new VectorLayer({
     source: vectorSource,
-    style: featureStyle,
+    style: applyfeatureStyle,
     properties: {
       title: 'Information'
     }
@@ -92,8 +109,8 @@
   const activeDraw = ref<string | null>(null);
   const drawInteraction = ref<Draw | null>(null);
 
-  const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Lägg till punkter');
-  const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Lägg till polygon');
+  const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
+  const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
 
   function toggleDraw(type: string) {
     console.log('type: ', type)
@@ -134,10 +151,9 @@
       console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
       isBerryDialogOpen.value = true;
       console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
-    })
-
-    
+    })    
   }
+
 
   const fetchBerryTypes = async () => {
     try {
@@ -152,7 +168,6 @@
     }
   };
 
-
   function onBerrySaved(result: { berryTypeId: number }) {
     if (lastDrawnFeature.value) {
       lastDrawnFeature.value.set('berryTypeId', result.berryTypeId);
@@ -161,27 +176,62 @@
     }
   }
 
+  const initialiseUserFeatures = async () => {
+    // TODO: Byt ut hårdkodat userId = 1 mot inloggad användare när autentisering är på plats
+    const userId = 1;
+    const userFeatures = await api.Berry.getApiBerryFeaturesUser(userId);
+    
+    vectorSource.clear();
+
+    const format  = new GeoJSON();
+    const features = userFeatures.map(f => {
+      const feature = format.readFeature(JSON.parse(f.geoJson),
+      {
+        featureProjection: "EPSG:3857"
+      });
+
+      feature.set('berryTypeId', f.berryTypeId);
+      return feature;
+    })
+    vectorSource.addFeatures(features);
+  }
+
   onMounted(() => {
     map.value.setTarget('map');
     fetchBerryTypes();
+    initialiseUserFeatures();
   });
 
 </script>
 
 <template>
   <div id="buttonDiv">
-    <v-btn @click="toggleDraw('Point')" rounded="xl" color="primary" id="buttonStyle">{{pointButtonText}}</v-btn>
-    <v-btn @click="toggleDraw('Polygon')" rounded="xl" color="primary">{{polygonButtonText}}</v-btn>
+    <v-btn @click="toggleDraw('Point')"
+           rounded="xl"
+           color="primary"
+           id="buttonStyle"
+           prepend-icon="fa-solid fa-location-dot"
+           size="small">
+      {{pointButtonText}}
+    </v-btn>
+    <v-btn @click="toggleDraw('Polygon')"
+           rounded="xl"
+           color="primary"
+           prepend-icon="fa-solid fa-draw-polygon"
+           size="small">
+    {{polygonButtonText}}
+    </v-btn>
   </div>
+
   <div id="map" class="map"></div>
 
   <BerryDialog v-model="isBerryDialogOpen"
                :geojson="drawnGeojson"
-               @saved="onBerrySaved"></BerryDialog>
+               @saved="onBerrySaved">
+  </BerryDialog>
 </template>
 
 <style scoped>
-
   .map {
     width: 100%;
     height: 400px;
@@ -192,6 +242,6 @@
   }
 
   #buttonDiv {
-      margin-bottom:5px;
+      margin-bottom:10px;
   }
 </style>

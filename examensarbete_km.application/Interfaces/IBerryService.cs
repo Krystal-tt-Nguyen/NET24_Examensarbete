@@ -8,4 +8,5 @@ public interface IBerryService
     Task<ServiceResult<IEnumerable<BerryTypeDto>>> GetBerryTypesAsync();
     ServiceResult<IEnumerable<BerryQuantityDto>> GetBerryQuantityTypes();
     Task<ServiceResult<BerryLocationDto>> AddNewBerryLocationAsync(BerryLocationToCreateDto berryLocationToCreateDto);
+    Task<ServiceResult<IEnumerable<BerryGeoJsonDto>>> GetBerryLocationsGeoJsonByUserIdAsync(int userId);
 }
