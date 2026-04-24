@@ -7,5 +7,6 @@ public interface IBerryRepository
 {
     Task<IEnumerable<BerryType?>> GetBerryTypesAsync();
     Task<BerryLocation> AddNewBerryLocationAsync(BerryLocation berryLocation);
+    Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId);
 }
 

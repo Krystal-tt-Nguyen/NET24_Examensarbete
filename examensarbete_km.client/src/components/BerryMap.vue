@@ -1,14 +1,16 @@
 <script setup lang="ts">
   import Map from 'ol/Map';
   import View from 'ol/View';
-  import TileLayer from 'ol/layer/Tile';
   import 'ol/ol.css';
+  import TileLayer from 'ol/layer/Tile';
   import { fromLonLat } from 'ol/proj';
   import { OSM } from 'ol/source';
   import { computed, onMounted, ref } from 'vue';
   import VectorLayer from 'ol/layer/Vector';
   import VectorSource from 'ol/source/Vector';
+  import { StyleFunction } from 'ol/style/Style';
   import Feature from 'ol/Feature';
+  import FeatureLike from 'ol/Feature';
   import Point from 'ol/geom/Point';
   import Polygon from 'ol/geom/Polygon';
   import Style from 'ol/style/Style';
@@ -28,7 +30,7 @@
   const vectorSource = new VectorSource();
   const lastDrawnFeature = ref<Feature | null>(null);
 
-  const featureStyle = (feature: Feature) => {
+  const applyfeatureStyle: StyleFunction = (feature: FeatureLike): Style | Style[] | undefined => {
     const geometryType = feature.getGeometry()?.getType();
     const berryTypeId = feature.get('berryTypeId');
 
@@ -82,7 +84,7 @@
 
   const vectorLayer = new VectorLayer({
     source: vectorSource,
-    style: featureStyle,
+    style: applyfeatureStyle,
     properties: {
       title: 'Information'
     }
@@ -152,6 +154,7 @@
     })    
   }
 
+
   const fetchBerryTypes = async () => {
     try {
       const response = await api.Berry.getApiBerryGetBerryTypes();
@@ -173,9 +176,30 @@
     }
   }
 
+  const initialiseUserFeatures = async () => {
+    // TODO: Byt ut hårdkodat userId = 1 mot inloggad användare när autentisering är på plats
+    const userId = 1;
+    const userFeatures = await api.Berry.getApiBerryFeaturesUser(userId);
+    
+    vectorSource.clear();
+
+    const format  = new GeoJSON();
+    const features = userFeatures.map(f => {
+      const feature = format.readFeature(JSON.parse(f.geoJson),
+      {
+        featureProjection: "EPSG:3857"
+      });
+
+      feature.set('berryTypeId', f.berryTypeId);
+      return feature;
+    })
+    vectorSource.addFeatures(features);
+  }
+
   onMounted(() => {
     map.value.setTarget('map');
     fetchBerryTypes();
+    initialiseUserFeatures();
   });
 
 </script>
