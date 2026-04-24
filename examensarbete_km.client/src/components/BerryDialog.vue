@@ -44,7 +44,7 @@
     quantityId: null,
     dateFound: today,
     berryTypeId: null,
-    userId: 1,
+    userId: 1, // TODO: tillfäligt hårdkodad. När auth är implementerad, ändra till inloggad användares id
   };
 
   const newBerryLocation = ref<BerryLocationToCreateDto>({
