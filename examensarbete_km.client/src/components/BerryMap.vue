@@ -29,19 +29,15 @@
   const lastDrawnFeature = ref<Feature | null>(null);
 
   const featureStyle = (feature: Feature) => {
-    const geometry = feature.getGeometry();
-    const geometryType = geometry?.getType();
-
+    const geometryType = feature.getGeometry()?.getType();
     const berryTypeId = feature.get('berryTypeId');
-    const berryColor = berryTypes.value.find(b => b.id === berryTypeId)?.colorCode ?? '#e743c';
 
-    if (geometryType === 'Point') {
-      const type = feature.get('type') || 'default';
-      const config = { icon: '\uf3c5', color: '#e743c' };
+    const defaultColor = '#999999';
+    const berryColor = berryTypes.value?.find(b => b.id === berryTypeId)?.colorCode ?? defaultColor;
 
-      return new Style({
+    const pointStyle = new Style({
         text: new Text({
-          text: config.icon,
+          text: '\uf3c5',
           font: '900 20px "Font Awesome 7 Free"',
           textAlign: 'center',
           textBaseline: 'bottom',
@@ -49,11 +45,9 @@
             color: berryColor
           })
         })
-      });
-    }
+    });
 
-    if (geometryType === 'Polygon') {
-      return new Style({
+    const polygonStyle = new Style({
         fill: new Fill({
           color: berryColor + '33'
         }),
@@ -61,9 +55,30 @@
           color: berryColor,
           width: 2
         })
-      });
+    });
+
+    const defaultStyle = new Style({
+        text: new Text({
+          text: '\uf059',
+          font: '900 20px "Font Awesome 7 Free"',
+          textAlign: 'center',
+          textBaseline: 'bottom',
+          fill: new Fill({
+            color: defaultColor
+          })
+      })
+    });
+
+    if (!geometryType) return defaultStyle;
+    switch (geometryType) {
+      case 'Point':
+        return pointStyle;
+      case 'Polygon':
+        return polygonStyle;
+      default:
+        return defaultStyle;
     }
-  }
+  } 
 
   const vectorLayer = new VectorLayer({
     source: vectorSource,
@@ -134,9 +149,7 @@
       console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
       isBerryDialogOpen.value = true;
       console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
-    })
-
-    
+    })    
   }
 
   const fetchBerryTypes = async () => {
@@ -151,7 +164,6 @@
       console.log(errorMessage);
     }
   };
-
 
   function onBerrySaved(result: { berryTypeId: number }) {
     if (lastDrawnFeature.value) {
@@ -170,18 +182,28 @@
 
 <template>
   <div id="buttonDiv">
-    <v-btn @click="toggleDraw('Point')" rounded="xl" color="primary" id="buttonStyle">{{pointButtonText}}</v-btn>
-    <v-btn @click="toggleDraw('Polygon')" rounded="xl" color="primary">{{polygonButtonText}}</v-btn>
+    <v-btn @click="toggleDraw('Point')"
+           rounded="xl"
+           color="primary"
+           id="buttonStyle">
+    {{pointButtonText}}
+    </v-btn>
+    <v-btn @click="toggleDraw('Polygon')"
+           rounded="xl"
+           color="primary">
+    {{polygonButtonText}}
+    </v-btn>
   </div>
+
   <div id="map" class="map"></div>
 
   <BerryDialog v-model="isBerryDialogOpen"
                :geojson="drawnGeojson"
-               @saved="onBerrySaved"></BerryDialog>
+               @saved="onBerrySaved">
+  </BerryDialog>
 </template>
 
 <style scoped>
-
   .map {
     width: 100%;
     height: 400px;
