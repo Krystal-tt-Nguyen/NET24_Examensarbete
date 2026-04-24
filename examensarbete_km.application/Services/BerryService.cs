@@ -19,7 +19,7 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper, IUse
         }
 
         var berryTypesListDto = mapper.Map<IEnumerable<BerryTypeDto>>(berryTypeList);
-
+        
         return ServiceResult<IEnumerable<BerryTypeDto>>.Ok(berryTypesListDto);
     }
 
@@ -49,6 +49,15 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper, IUse
         var createdBerryLocation = await berryRepository.AddNewBerryLocationAsync(berryLocationEntity);
 
         return ServiceResult<BerryLocationDto>.Ok(mapper.Map<BerryLocationDto>(createdBerryLocation));
+    }
+
+    public async Task<ServiceResult<IEnumerable<BerryGeoJsonDto>>> GetBerryLocationsGeoJsonByUserIdAsync(int userId)
+    {
+        var berryLocations = await berryRepository.GetBerryLocationsByUserIdAsync(userId);        
+        
+        var geojson = mapper.Map<IEnumerable<BerryGeoJsonDto>>(berryLocations);
+        
+        return ServiceResult<IEnumerable<BerryGeoJsonDto>>.Ok(geojson);
     }
 
     public async Task<ServiceResult<IEnumerable<BerryLocationDto>>> GetBerryLocationsByUserIdAsync(int userId)

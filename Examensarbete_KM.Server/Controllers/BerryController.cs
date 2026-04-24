@@ -33,6 +33,14 @@ public class BerryController(IBerryService berryService) : ErrorHelper
         return FromResult(result);
     }
 
+    [HttpGet("features/user/{userId}")]
+    [ProducesResponseType(typeof(IEnumerable<BerryGeoJsonDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUserFeatures(int userId)
+    {
+        var result = await berryService.GetBerryLocationsGeoJsonByUserIdAsync(userId);
+        return FromResult(result);
+    }
+
     [HttpGet(nameof(GetBerryLocationsForUser))]
     [ProducesResponseType(typeof(IEnumerable<BerryLocationDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBerryLocationsForUser(int userId)

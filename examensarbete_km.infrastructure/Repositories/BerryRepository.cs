@@ -1,6 +1,5 @@
 ﻿using examensarbete_km.application.Interfaces;
 using examensarbete_km.domain.Entities;
-using examensarbete_km.shared.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace examensarbete_km.infrastructure.Repositories;
@@ -28,5 +27,11 @@ public class BerryRepository(BerryContext context) : IBerryRepository
         return await context.BerryTypes.AsNoTracking().ToListAsync();
     }
 
-    
+    public async Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId)
+    {
+        return await context.BerryLocations
+            .AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .ToListAsync();
+    }
 }
