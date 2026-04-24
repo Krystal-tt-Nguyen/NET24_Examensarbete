@@ -1,10 +1,26 @@
 <script setup lang="ts">
   import { ref } from 'vue';
+  import { api } from '../api/api-client.ts';
+  import type { ApiError } from '../api/index.ts';
+  import type {BerryLocationDto} from '../api/models/BerryLocationDto.ts';
 
   const testData = ref([
     { id: 1, name: 'Skogsgläntan', berryType: 'Blåbär', color:'blue', quantity: 'mycket', description: 'test KN' },
     { id: 2, name: 'Stigen vid sjön', berryType: 'Lingon', color:'red', quantity: 'okänd', description: 'test MJ' },
   ])
+
+  const berryLocations = ref<BerryLocationDto[] | null>(null);
+
+  const fetchBerryLocations = async () => {
+    try {
+      const response = await api.Berry.getApiBerryGetBerryLocationsForUser(1); //TODO: skicka in id för inloggad användare
+      berryLocations.value = response;
+    } catch (e: any) {
+      const error = e as ApiError;
+      const errorMessage = error.body ?? "Oväntat fel";
+    }
+  }
+
 
   // Hämta data från api här ...
   // lägg till metoder för att: navigera till fynd, ta bort och redigera
@@ -29,7 +45,7 @@
     <!--Data bärfynd-->
     <v-list class="pa-0">
       <v-list-item v-for="test in testData"
-                   :key="test.id"
+                   :key="id"
                    class="border-b">
         <v-row align="center" no-gutters>
           <v-col cols="1">

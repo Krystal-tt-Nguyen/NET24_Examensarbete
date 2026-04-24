@@ -32,4 +32,13 @@ public class BerryController(IBerryService berryService) : ErrorHelper
 
         return FromResult(result);
     }
+
+    [HttpGet(nameof(GetBerryLocationsForUser))]
+    [ProducesResponseType(typeof(IEnumerable<BerryLocationDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetBerryLocationsForUser(int userId)
+    {
+        var result = await berryService.GetBerryLocationsByUserIdAsync(userId);
+
+        return FromResult(result);
+    }
 }

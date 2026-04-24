@@ -7,6 +7,7 @@ export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
+export type { BerryLocationDto } from './models/BerryLocationDto';
 export type { BerryLocationToCreateDto } from './models/BerryLocationToCreateDto';
 export type { BerryQuantityDto } from './models/BerryQuantityDto';
 export type { BerryTypeDto } from './models/BerryTypeDto';

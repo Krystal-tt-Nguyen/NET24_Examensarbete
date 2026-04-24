@@ -21,7 +21,14 @@ public class UserValidator(IUserRepository userRepository) : IUserValidator
         return user != null;
     }
 
-    public async Task<ValidateResult> ValidateUserToRegister(UserToCreateDto userToCreate)
+    private async Task<bool> DoesUserIdExistAsync(int userId)
+    {
+        var user = await userRepository.GetUserByIdAsync(userId);
+
+        return user != null;
+    }
+
+    public async Task<ValidateResult> ValidateUserToRegisterAsync(UserToCreateDto userToCreate)
     {
         if (await DoesEmailExistAsync(userToCreate.Email))
         {
@@ -35,5 +42,15 @@ public class UserValidator(IUserRepository userRepository) : IUserValidator
 
         return ValidateResult.IsValid();
 
+    }
+
+    public async Task<ValidateResult> ValidateBerryLocationsForUser(int userId)
+    {
+        if (await DoesUserIdExistAsync(userId))
+        {
+            return ValidateResult.IsValid();
+        }
+
+        return ValidateResult.IsNotValid($"Användare finns inte.");
     }
 }

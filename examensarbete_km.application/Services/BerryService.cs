@@ -7,7 +7,7 @@ using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Services;
 
-public class BerryService(IBerryRepository berryRepository, IMapper mapper) : IBerryService
+public class BerryService(IBerryRepository berryRepository, IMapper mapper, IUserValidator userValidator) : IBerryService
 {
     public async Task<ServiceResult<IEnumerable<BerryTypeDto>>> GetBerryTypesAsync()
     {
@@ -49,5 +49,27 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper) : IB
         var createdBerryLocation = await berryRepository.AddNewBerryLocationAsync(berryLocationEntity);
 
         return ServiceResult<BerryLocationDto>.Ok(mapper.Map<BerryLocationDto>(createdBerryLocation));
+    }
+
+    public async Task<ServiceResult<IEnumerable<BerryLocationDto>>> GetBerryLocationsByUserIdAsync(int userId)
+    {
+        var isUserValid = await userValidator.ValidateBerryLocationsForUser(userId);
+
+        if (!isUserValid.Valid)
+        {
+            return ServiceResult<IEnumerable<BerryLocationDto>>.Fail(ServiceError.NotFound,
+                isUserValid.ErrorMessage);
+        }
+
+        var berryLocations = await berryRepository.GetBerryLocationsByUserIdAsync(userId);
+
+        if (!berryLocations.Any())
+        {
+            return ServiceResult<IEnumerable<BerryLocationDto>>.Fail(ServiceError.NotFound, "Inga bärfynd finns.");
+        }
+
+        var berryLocationsDto = mapper.Map<IEnumerable<BerryLocationDto>>(berryLocations);
+
+        return ServiceResult<IEnumerable<BerryLocationDto>>.Ok(berryLocationsDto);
     }
 }
