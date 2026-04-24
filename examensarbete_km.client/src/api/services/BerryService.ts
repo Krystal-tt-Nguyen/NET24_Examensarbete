@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { BerryLocationToCreateDto } from '../models/BerryLocationToCreateDto';
 import type { BerryQuantityDto } from '../models/BerryQuantityDto';
 import type { BerryTypeDto } from '../models/BerryTypeDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -26,6 +27,21 @@ export class BerryService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/Berry/GetBerryQuantityTypes',
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static postApiBerryAddNewBerryLocation(
+        requestBody: BerryLocationToCreateDto,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Berry/AddNewBerryLocation',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
 }

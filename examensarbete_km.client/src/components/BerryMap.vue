@@ -1,0 +1,197 @@
+<script setup lang="ts">
+  import Map from 'ol/Map';
+  import View from 'ol/View';
+  import TileLayer from 'ol/layer/Tile';
+  import 'ol/ol.css';
+  import { fromLonLat } from 'ol/proj';
+  import { OSM } from 'ol/source';
+  import { computed, onMounted, ref } from 'vue';
+  import VectorLayer from 'ol/layer/Vector';
+  import VectorSource from 'ol/source/Vector';
+  import Feature from 'ol/Feature';
+  import Point from 'ol/geom/Point';
+  import Polygon from 'ol/geom/Polygon';
+  import Style from 'ol/style/Style';
+  import Fill from 'ol/style/Fill';
+  import Text from 'ol/style/Text';
+  import Stroke from 'ol/style/Stroke';
+  import Draw from 'ol/interaction/Draw';
+  import Geometry from 'ol/geom/Geometry';
+  import GeoJSON from 'ol/format/GeoJSON';
+  import BerryDialog from '../components/BerryDialog.vue';
+  import { api } from '../api/api-client.ts';
+  import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
+  import type { ApiError } from '../api/index.ts';
+
+
+  const berryTypes = ref<BerryTypeDto[]>([]);
+  const vectorSource = new VectorSource();
+  const lastDrawnFeature = ref<Feature | null>(null);
+
+  const featureStyle = (feature: Feature) => {
+    const geometry = feature.getGeometry();
+    const geometryType = geometry?.getType();
+
+    const berryTypeId = feature.get('berryTypeId');
+    const berryColor = berryTypes.value.find(b => b.id === berryTypeId)?.colorCode ?? '#e743c';
+
+    if (geometryType === 'Point') {
+      const type = feature.get('type') || 'default';
+      const config = { icon: '\uf3c5', color: '#e743c' };
+
+      return new Style({
+        text: new Text({
+          text: config.icon,
+          font: '900 20px "Font Awesome 7 Free"',
+          textAlign: 'center',
+          textBaseline: 'bottom',
+          fill: new Fill({
+            color: berryColor
+          })
+        })
+      });
+    }
+
+    if (geometryType === 'Polygon') {
+      return new Style({
+        fill: new Fill({
+          color: berryColor + '33'
+        }),
+        stroke: new Stroke({
+          color: berryColor,
+          width: 2
+        })
+      });
+    }
+  }
+
+  const vectorLayer = new VectorLayer({
+    source: vectorSource,
+    style: featureStyle,
+    properties: {
+      title: 'Information'
+    }
+  });
+
+  const map = ref(new Map({
+    layers: [
+      new TileLayer({
+        source: new OSM()
+      }),
+      vectorLayer
+    ],
+    view: new View({
+      center: fromLonLat([11.945320, 57.684540]),
+      zoom: 13
+    })
+  }));
+
+  const isBerryDialogOpen = ref(false);
+  const drawnGeojson = ref<object | null>(null);
+
+  const activeDraw = ref<string | null>(null);
+  const drawInteraction = ref<Draw | null>(null);
+
+  const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Lägg till punkter');
+  const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Lägg till polygon');
+
+  function toggleDraw(type: string) {
+    console.log('type: ', type)
+    if (!map.value) return;
+
+    if (activeDraw.value === type) {
+      console.log('activeDraw.value: ', activeDraw.value)
+      if (drawInteraction.value) {
+        map.value.removeInteraction(drawInteraction.value);
+        drawInteraction.value = null;
+      }
+      activeDraw.value = null;
+      return;
+    }
+
+    if (drawInteraction.value) {
+      map.value.removeInteraction(drawInteraction.value);
+      drawInteraction.value = null;
+    }
+
+    activeDraw.value = type;
+    console.log('activeDraw.value', activeDraw.value)
+
+    drawInteraction.value = new Draw({
+      source: vectorSource,
+      type: type as any
+    })
+
+    map.value.addInteraction(drawInteraction.value);
+
+    drawInteraction.value.on('drawend', (event) => {
+      lastDrawnFeature.value = event.feature;
+      const format = new GeoJSON();
+      drawnGeojson.value = format.writeFeatureObject(event.feature, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857'
+      });
+      console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
+      isBerryDialogOpen.value = true;
+      console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
+    })
+
+    
+  }
+
+  const fetchBerryTypes = async () => {
+    try {
+      const response = await api.Berry.getApiBerryGetBerryTypes();
+      if (response.length > 0) {
+        berryTypes.value = response;
+      }
+    } catch (e: any) {
+      const error = e as ApiError;
+      const errorMessage = error.body ?? 'Oväntat fel uppstod vid hämtning av bärtyper.';
+      console.log(errorMessage);
+    }
+  };
+
+
+  function onBerrySaved(result: { berryTypeId: number }) {
+    if (lastDrawnFeature.value) {
+      lastDrawnFeature.value.set('berryTypeId', result.berryTypeId);
+      lastDrawnFeature.value.changed();
+      lastDrawnFeature.value = null;
+    }
+  }
+
+  onMounted(() => {
+    map.value.setTarget('map');
+    fetchBerryTypes();
+  });
+
+</script>
+
+<template>
+  <div id="buttonDiv">
+    <v-btn @click="toggleDraw('Point')" rounded="xl" color="primary" id="buttonStyle">{{pointButtonText}}</v-btn>
+    <v-btn @click="toggleDraw('Polygon')" rounded="xl" color="primary">{{polygonButtonText}}</v-btn>
+  </div>
+  <div id="map" class="map"></div>
+
+  <BerryDialog v-model="isBerryDialogOpen"
+               :geojson="drawnGeojson"
+               @saved="onBerrySaved"></BerryDialog>
+</template>
+
+<style scoped>
+
+  .map {
+    width: 100%;
+    height: 500px;
+  }
+
+  #buttonStyle {
+      margin-right: 10px;
+  }
+
+  #buttonDiv {
+      margin-bottom:5px;
+  }
+</style>
