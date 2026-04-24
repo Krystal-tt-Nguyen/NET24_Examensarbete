@@ -107,8 +107,8 @@
   const activeDraw = ref<string | null>(null);
   const drawInteraction = ref<Draw | null>(null);
 
-  const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Lägg till punkter');
-  const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Lägg till polygon');
+  const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
+  const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
 
   function toggleDraw(type: string) {
     console.log('type: ', type)
@@ -185,12 +185,16 @@
     <v-btn @click="toggleDraw('Point')"
            rounded="xl"
            color="primary"
-           id="buttonStyle">
-    {{pointButtonText}}
+           id="buttonStyle"
+           prepend-icon="fa-solid fa-location-dot"
+           size="small">
+      {{pointButtonText}}
     </v-btn>
     <v-btn @click="toggleDraw('Polygon')"
            rounded="xl"
-           color="primary">
+           color="primary"
+           prepend-icon="fa-solid fa-draw-polygon"
+           size="small">
     {{polygonButtonText}}
     </v-btn>
   </div>
@@ -214,6 +218,6 @@
   }
 
   #buttonDiv {
-      margin-bottom:5px;
+      margin-bottom:10px;
   }
 </style>
