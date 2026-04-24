@@ -12,9 +12,11 @@
     geojson: object | null | undefined
   }>();
 
-  const emit = defineEmits(
-    ['update:modelValue', 'saved']
-  );
+  const emit = defineEmits([
+      'update:modelValue',
+      'saved',
+      'cancelSave',
+  ]);
 
   watch(() => props.modelValue, (isOpen) => {
     if (isOpen && props.geojson) {
@@ -68,7 +70,8 @@
   };
 
   const closeDialog = () => {
-    emit('update:modelValue', false)
+    emit('update:modelValue', false);
+    emit('cancelSave');
   }
 
   const save = async () => {
