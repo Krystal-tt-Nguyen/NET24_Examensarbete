@@ -27,11 +27,4 @@ public class BerryRepository(BerryContext context) : IBerryRepository
         return await context.BerryTypes.AsNoTracking().ToListAsync();
     }
 
-    public async Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId)
-    {
-        return await context.BerryLocations
-            .AsNoTracking()
-            .Where(x => x.UserId == userId)
-            .ToListAsync();
-    }
 }
