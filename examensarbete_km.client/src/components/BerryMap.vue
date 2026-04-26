@@ -1,34 +1,42 @@
 <script setup lang="ts">
+  //#region Imports
   import Map from 'ol/Map';
   import View from 'ol/View';
-  import 'ol/ol.css';
+
   import TileLayer from 'ol/layer/Tile';
-  import { fromLonLat } from 'ol/proj';
-  import { OSM } from 'ol/source';
-  import { computed, onMounted, ref } from 'vue';
   import VectorLayer from 'ol/layer/Vector';
+  import { OSM } from 'ol/source';
   import VectorSource from 'ol/source/Vector';
-  import { StyleFunction } from 'ol/style/Style';
+
   import Feature from 'ol/Feature';
-  import FeatureLike from 'ol/Feature';
+  import type { FeatureLike } from 'ol/Feature';
+
+  import Geometry from 'ol/geom/Geometry';
   import Point from 'ol/geom/Point';
   import Polygon from 'ol/geom/Polygon';
+
   import Style from 'ol/style/Style';
+  import type { StyleFunction } from 'ol/style/Style';
   import Fill from 'ol/style/Fill';
-  import Text from 'ol/style/Text';
   import Stroke from 'ol/style/Stroke';
+  import Text from 'ol/style/Text';
+  import 'ol/ol.css';
+
   import Draw from 'ol/interaction/Draw';
-  import Geometry from 'ol/geom/Geometry';
   import GeoJSON from 'ol/format/GeoJSON';
+  import { fromLonLat } from 'ol/proj';
+
+  import { computed, onMounted, ref, shallowRef } from 'vue';
   import BerryDialog from '../components/BerryDialog.vue';
+
   import { api } from '../api/api-client.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { ApiError } from '../api/index.ts';
-
+  //#endregion
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
-  const lastDrawnFeature = ref<Feature | null>(null);
+  const lastDrawnFeature = shallowRef<Feature | null>(null);
 
   const applyfeatureStyle: StyleFunction = (feature: FeatureLike): Style | Style[] | undefined => {
     const geometryType = feature.getGeometry()?.getType();
@@ -51,7 +59,7 @@
 
     const polygonStyle = new Style({
         fill: new Fill({
-          color: berryColor + '33'
+          color: berryColor + '45'
         }),
         stroke: new Stroke({
           color: berryColor,
@@ -72,6 +80,7 @@
     });
 
     if (!geometryType) return defaultStyle;
+
     switch (geometryType) {
       case 'Point':
         return pointStyle;
@@ -90,7 +99,7 @@
     }
   });
 
-  const map = ref(new Map({
+  const map = shallowRef(new Map({
     layers: [
       new TileLayer({
         source: new OSM()
@@ -107,17 +116,15 @@
   const drawnGeojson = ref<object | null>(null);
 
   const activeDraw = ref<string | null>(null);
-  const drawInteraction = ref<Draw | null>(null);
+  const drawInteraction = shallowRef<Draw | null>(null);
 
   const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
   const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
 
   function toggleDraw(type: string) {
-    console.log('type: ', type)
     if (!map.value) return;
 
-    if (activeDraw.value === type) {
-      console.log('activeDraw.value: ', activeDraw.value)
+    if (activeDraw.value === type) {  
       if (drawInteraction.value) {
         map.value.removeInteraction(drawInteraction.value);
         drawInteraction.value = null;
@@ -132,14 +139,13 @@
     }
 
     activeDraw.value = type;
-    console.log('activeDraw.value', activeDraw.value)
 
     drawInteraction.value = new Draw({
       source: vectorSource,
       type: type as any
-    })
+    })    
 
-    map.value.addInteraction(drawInteraction.value);
+    map.value.addInteraction(drawInteraction.value);    
 
     drawInteraction.value.on('drawend', (event) => {
       lastDrawnFeature.value = event.feature;
@@ -148,10 +154,8 @@
         dataProjection: 'EPSG:4326',
         featureProjection: 'EPSG:3857'
       });
-      console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
       isBerryDialogOpen.value = true;
-      console.log('isBerryDialogOpen.value', isBerryDialogOpen.value);
-    })    
+    });    
   }
 
 
@@ -185,15 +189,22 @@
 
     const format  = new GeoJSON();
     const features = userFeatures.map(f => {
-      const feature = format.readFeature(JSON.parse(f.geoJson),
-      {
-        featureProjection: "EPSG:3857"
-      });
+      const feature = format.readFeature(
+        JSON.parse(f.geoJson),
+        { featureProjection: "EPSG:3857" }
+      ) as Feature;
 
-      feature.set('berryTypeId', f.berryTypeId);
+      (feature as Feature).set('berryTypeId', f.berryTypeId);
       return feature;
     })
     vectorSource.addFeatures(features);
+  }
+
+  const onCancleSaveLocation = () => {
+    if (lastDrawnFeature.value) {
+      vectorSource.removeFeature(lastDrawnFeature.value);
+      lastDrawnFeature.value = null
+    }
   }
 
   onMounted(() => {
@@ -226,8 +237,9 @@
   <div id="map" class="map"></div>
 
   <BerryDialog v-model="isBerryDialogOpen"
-               :geojson="drawnGeojson"
-               @saved="onBerrySaved">
+               :geojson="drawnGeojson"               
+               @saved="onBerrySaved"
+               @cancelSave="onCancleSaveLocation">
   </BerryDialog>
 </template>
 
