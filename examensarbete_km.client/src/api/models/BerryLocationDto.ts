@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type BerryLocationDto = {
+    id?: number | string;
     geoJSON: string;
     name: string;
     description?: string | null;
