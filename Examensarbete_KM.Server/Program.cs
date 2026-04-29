@@ -52,6 +52,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 //Validators
 builder.Services.AddScoped<IUserValidator, UserValidator>();
+builder.Services.AddScoped<IBerryValidator, BerryValidator>();
 
 var app = builder.Build();
 

@@ -10,4 +10,6 @@ public interface IBerryService
     Task<ServiceResult<BerryLocationDto>> AddNewBerryLocationAsync(BerryLocationToCreateDto berryLocationToCreateDto);
     Task<ServiceResult<IEnumerable<BerryLocationDto>>> GetBerryLocationsByUserIdAsync(int userId);
     Task<ServiceResult<IEnumerable<BerryGeoJsonDto>>> GetBerryLocationsGeoJsonByUserIdAsync(int userId);
+    Task<ServiceResult<BerryLocationDto>> DeleteBerryLocationAsync(int berryLocationId, int userId);
+    
 }

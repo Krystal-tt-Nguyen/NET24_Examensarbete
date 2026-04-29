@@ -14,6 +14,22 @@ public class BerryRepository(BerryContext context) : IBerryRepository
         return berryLocation;
     }
 
+    public BerryLocation DeleteBerryLocation(BerryLocation berryLocation)
+    {
+        context.BerryLocations.Remove(berryLocation);
+        context.SaveChanges();
+
+        return berryLocation;
+    }
+
+    public Task<BerryLocation?> GetBerryLocationByIdAsync(int berryLocationId)
+    {
+        return context.BerryLocations
+            .Where(b => b.Id == berryLocationId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+    }
+
     public async Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId)
     {
         return await context.BerryLocations
