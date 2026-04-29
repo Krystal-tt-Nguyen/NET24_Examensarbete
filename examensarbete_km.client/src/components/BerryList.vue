@@ -74,16 +74,16 @@
       <!--Rubrik-->
       <v-row class="text-title-medium font-weight-bold">
         <v-col cols="1"></v-col>
-        <v-col cols="2">NAMN</v-col>
-        <v-col cols="2">TYP</v-col>
-        <v-col cols="2">MÄNGD</v-col>
-        <v-col cols="3">BESKRIVNING</v-col>
+        <v-col cols="2">Namn</v-col>
+        <v-col cols="2">Typ</v-col>
+        <v-col cols="2">Mängd</v-col>
+        <v-col cols="3">Beskrivning</v-col>
         <v-col cols="2"></v-col>
       </v-row>
     </v-item-group>
 
     <!--Data bärfynd-->
-    <v-list class="pa-0">
+    <v-list class="pa-0 berryLocationList">
       <v-list-item v-for="location in berryLocations"
                    :key="location.id"
                    class="border-b">
@@ -105,8 +105,7 @@
                  class="d-flex align-center">
             <v-avatar :color="berryTypeMap.get(location.berryTypeId)?.colorCode"
                       size="10"
-                      class="mr-2" />
-            <span class="text-body-medium text-on-surface">{{ berryTypeMap.get(location.berryTypeId)?.name ?? '?' }}</span>
+                      class="ml-3" />           
           </v-col>
 
           <v-col cols="2" class="text-body-medium text-on-surface">
@@ -142,13 +141,9 @@
 </template>
 
 <style scoped>
-  .berry-title {
-    min-height: 40px;
-    opacity: 0.9;
-    font-weight: 600;
-  }
-
-  .berry-legend {
-    max-width: 420px;
+  .berryLocationList{
+      height: 300px;
+      width: 100%;
+      overflow-y: auto;
   }
 </style>

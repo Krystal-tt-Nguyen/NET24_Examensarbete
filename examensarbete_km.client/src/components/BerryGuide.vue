@@ -33,7 +33,7 @@
       <v-row no-gutters>
         <v-col v-for="berry in berryTypes"
                :key="berry.name"
-               cols="6" md="4">
+               cols="4" md="3">
 
           <v-list-item>
             <template #prepend>

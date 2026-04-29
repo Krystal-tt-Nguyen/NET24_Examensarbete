@@ -126,7 +126,7 @@
   const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
   const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
   
-  const showErrorSnackbar = ref(false)
+  const showErrorSnackbar = ref(false);
 
   function toggleDraw(type: string) {
     if (!map.value) return;
@@ -280,7 +280,7 @@
                @cancelSave="onCancleSaveLocation">
   </BerryDialog>
 
-  <v-snackbar v-model="showSnackbar"
+  <v-snackbar v-model="showErrorSnackbar"
               color="error"
               location="top end"
               prepend-icon="fa-solid fa-circle-exclamation"

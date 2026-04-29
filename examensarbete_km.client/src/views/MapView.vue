@@ -14,24 +14,20 @@
     else {
       selectedLocation.value = location;
     }
-
   }
 
 </script>
 
 <template>
-  <v-container>
+  <v-container fluid>
     <v-row>
-      <v-col cols="12" md="12">
-      <BerryMap :targetZoomLocation="selectedLocation"/>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col cols="12" md="12">
+      <v-col cols="12" md="6">
+        <BerryMap :targetZoomLocation="selectedLocation"/>
+      </v-col>  
+      <v-col cols="12" md="6">
         <BerryMapList @zoomTo="handleZoom" />
       </v-col>
-    </v-row>
-    
+    </v-row>    
   </v-container>
 </template>
 
