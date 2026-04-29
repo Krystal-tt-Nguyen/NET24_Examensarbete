@@ -49,4 +49,13 @@ public class BerryController(IBerryService berryService) : ErrorHelper
 
         return FromResult(result);
     }
+
+    [HttpDelete(nameof(DeleteBerryLocation))]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    public async Task<IActionResult> DeleteBerryLocation(int berryLocationId, int userId)
+    {
+        var result = await berryService.DeleteBerryLocationAsync(berryLocationId, userId);
+
+        return FromResult(result);
+    }
 }

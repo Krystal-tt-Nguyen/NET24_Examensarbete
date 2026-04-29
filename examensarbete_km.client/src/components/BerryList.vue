@@ -23,6 +23,21 @@
   // Hämta data från api här ...
   // lägg till metoder för att: navigera till fynd, ta bort och redigera
 
+  const deleteBerryLocation = async (berryLocation: BerryLocationDto) => {
+
+    console.log('berryLocation: ', berryLocation);
+
+    try {
+      const response = await api.Berry.deleteApiBerryDeleteBerryLocation(berryLocation.id, berryLocation.userId);
+      if (response) {
+        berryLocations.value = berryLocations.value?.filter(location => location.id !== berryLocation.id) ?? [];
+      }
+    } catch (e: any) {
+      const error = e as ApiError;
+      const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
+    }
+  }
+
   const fetchBerryLocations = async () => {
     try {
       const response = await api.Berry.getApiBerryGetBerryLocationsForUser(1); //TODO: skicka in id för inloggad användare
@@ -131,7 +146,8 @@
             <v-btn icon="fa-solid fa-trash-can"
                    variant="text"
                    size="x-small"
-                   color="error" />
+                   color="error"
+                   @click="deleteBerryLocation(location)"/>
           </v-col>
 
         </v-row>

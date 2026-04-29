@@ -7,7 +7,8 @@ using examensarbete_km.shared.DTOs;
 
 namespace examensarbete_km.application.Services;
 
-public class BerryService(IBerryRepository berryRepository, IMapper mapper, IUserValidator userValidator) : IBerryService
+public class BerryService(IBerryRepository berryRepository, IMapper mapper,
+    IUserValidator userValidator, IBerryValidator berryValidator) : IBerryService
 {
     public async Task<ServiceResult<IEnumerable<BerryTypeDto>>> GetBerryTypesAsync()
     {
@@ -80,5 +81,26 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper, IUse
         var berryLocationsDto = mapper.Map<IEnumerable<BerryLocationDto>>(berryLocations);
 
         return ServiceResult<IEnumerable<BerryLocationDto>>.Ok(berryLocationsDto);
+    }
+
+    public async Task<ServiceResult<bool>> DeleteBerryLocationAsync(int berryLocationId, int userId)
+    {
+        var validBerryLocation = await berryValidator.ValidateBerryLocationToDelete(berryLocationId);
+        if (!validBerryLocation.Valid)
+        {
+            return ServiceResult<bool>.Fail(ServiceError.NotFound, validBerryLocation.ErrorMessage);
+        }
+
+        var berryLocation = await berryRepository.GetBerryLocationByIdAsync(berryLocationId);
+
+        if (berryLocation!.UserId != userId)
+        {
+            return ServiceResult<bool>.Fail(ServiceError.Unauthorized, $"Du äger inte " +
+                $"detta bärställe.");
+        }
+
+        berryLocation = berryRepository.DeleteBerryLocation(berryLocation!);
+
+        return ServiceResult<bool>.Ok(true);
     }
 }

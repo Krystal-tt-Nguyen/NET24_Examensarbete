@@ -113,6 +113,59 @@
         }
       }
     },
+    "/api/Berry/features/user/{userId}": {
+      "get": {
+        "tags": [
+          "Berry"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BerryGeoJsonDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BerryGeoJsonDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BerryGeoJsonDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Berry/GetBerryLocationsForUser": {
       "get": {
         "tags": [
@@ -158,6 +211,61 @@
                   "items": {
                     "$ref": "#/components/schemas/BerryLocationDto"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Berry/DeleteBerryLocation": {
+      "delete": {
+        "tags": [
+          "Berry"
+        ],
+        "parameters": [
+          {
+            "name": "berryLocationId",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
                 }
               }
             }
@@ -387,6 +495,35 @@
   },
   "components": {
     "schemas": {
+      "BerryGeoJsonDto": {
+        "required": [
+          "id",
+          "geoJson",
+          "berryTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "geoJson": {
+            "type": "string"
+          },
+          "berryTypeId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "BerryLocationDto": {
         "required": [
           "geoJSON",
@@ -396,6 +533,14 @@
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
           "geoJSON": {
             "type": "string"
           },
