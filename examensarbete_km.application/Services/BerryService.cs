@@ -83,24 +83,24 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper,
         return ServiceResult<IEnumerable<BerryLocationDto>>.Ok(berryLocationsDto);
     }
 
-    public async Task<ServiceResult<BerryLocationDto>> DeleteBerryLocationAsync(int berryLocationId, int userId)
+    public async Task<ServiceResult<bool>> DeleteBerryLocationAsync(int berryLocationId, int userId)
     {
         var validBerryLocation = await berryValidator.ValidateBerryLocationToDelete(berryLocationId);
         if (!validBerryLocation.Valid)
         {
-            return ServiceResult<BerryLocationDto>.Fail(ServiceError.NotFound, validBerryLocation.ErrorMessage);
+            return ServiceResult<bool>.Fail(ServiceError.NotFound, validBerryLocation.ErrorMessage);
         }
 
         var berryLocation = await berryRepository.GetBerryLocationByIdAsync(berryLocationId);
 
         if (berryLocation!.UserId != userId)
         {
-            return ServiceResult<BerryLocationDto>.Fail(ServiceError.Unauthorized, $"Du äger inte " +
+            return ServiceResult<bool>.Fail(ServiceError.Unauthorized, $"Du äger inte " +
                 $"detta bärställe.");
         }
 
         berryLocation = berryRepository.DeleteBerryLocation(berryLocation!);
 
-        return ServiceResult<BerryLocationDto>.Ok(mapper.Map<BerryLocationDto>(berryLocation));
+        return ServiceResult<bool>.Ok(true);
     }
 }
