@@ -6,10 +6,7 @@
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
 
-  const testData = ref([
-    { id: 1, name: 'Skogsgläntan', berryType: 'Blåbär', color: 'blue', quantity: 'mycket', description: 'test KN' },
-    { id: 2, name: 'Stigen vid sjön', berryType: 'Lingon', color: 'red', quantity: 'okänd', description: 'test MJ' },
-  ])
+  const emit = defineEmits(['zoomTo']);
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const berryLocations = ref<BerryLocationDto[] | null>(null);
@@ -58,13 +55,15 @@
     }
   }
 
+  const zoomOnClick = (location: BerryLocationDto) => {
+    emit('zoomTo', location)
+  }
+
   onMounted(() => {
     fetchBerryTypes();
     fetchBerryQuantities();
     fetchBerryLocations();
   });
-
-
 
 </script>
 
@@ -93,7 +92,8 @@
             <v-btn icon="fa-solid fa-magnifying-glass"
                    variant="text"
                    size="x-small"
-                   color="info" />
+                   color="info"
+                   @click="zoomOnClick(location)"/>
           </v-col>
 
           <v-col cols="2"

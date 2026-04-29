@@ -26,13 +26,18 @@
   import GeoJSON from 'ol/format/GeoJSON';
   import { fromLonLat } from 'ol/proj';
 
-  import { computed, onMounted, ref, shallowRef } from 'vue';
+  import { computed, onMounted, ref, shallowRef, watch } from 'vue';
   import BerryDialog from '../components/BerryDialog.vue';
 
   import { api } from '../api/api-client.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
+  import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
   import type { ApiError } from '../api/index.ts';
   //#endregion
+
+  const prop = defineProps<{
+    targetZoomLocation: BerryLocationDto | null
+  }>();
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
@@ -108,7 +113,7 @@
     ],
     view: new View({
       center: fromLonLat([11.945320, 57.684540]),
-      zoom: 13
+      zoom: 12
     })
   }));
 
@@ -120,6 +125,8 @@
 
   const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
   const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
+  
+  const showErrorSnackbar = ref(false)
 
   function toggleDraw(type: string) {
     if (!map.value) return;
@@ -207,6 +214,37 @@
     }
   }
 
+  watch(() => prop.targetZoomLocation, (newLocation ) => {
+    if (!newLocation)
+    {
+      map.value.getView().animate({
+        center: fromLonLat([11.945320, 57.684540]),
+        zoom: 12,
+        duration: 1500
+      });
+    }
+    else {
+      try {
+        const format = new GeoJSON();
+        const feature = format.readFeature(
+           JSON.parse(newLocation.geoJSON),
+           {featureProjection: "EPSG:3857"}
+        ) as Feature;
+
+        const extent = feature.getGeometry()?.getExtent();
+        if (extent) {
+          map.value.getView().fit(extent, {duration: 1500, padding: [50,50,50,50]});
+        }
+
+        showErrorSnackbar.value = false;
+
+      } catch (e) {
+        console.log("Kan ej zooma till det valda bärområdet.")
+        showErrorSnackbar.value = true;
+      }        
+    }    
+  });
+
   onMounted(() => {
     map.value.setTarget('map');
     fetchBerryTypes();
@@ -230,17 +268,27 @@
            color="primary"
            prepend-icon="fa-solid fa-draw-polygon"
            size="small">
-    {{polygonButtonText}}
+      {{polygonButtonText}}
     </v-btn>
   </div>
 
   <div id="map" class="map"></div>
 
   <BerryDialog v-model="isBerryDialogOpen"
-               :geojson="drawnGeojson"               
+               :geojson="drawnGeojson"
                @saved="onBerrySaved"
                @cancelSave="onCancleSaveLocation">
   </BerryDialog>
+
+  <v-snackbar v-model="showSnackbar"
+              color="error"
+              location="top end"
+              prepend-icon="fa-solid fa-circle-exclamation"
+              timeout="2000"
+              elevation="24"
+              rounded="pill">
+    Det gick inte att zooma till det valda bärområdet.
+  </v-snackbar>
 </template>
 
 <style scoped>

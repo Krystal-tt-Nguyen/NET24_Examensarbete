@@ -4,15 +4,12 @@
   import BerryList from '../components/BerryList.vue';
 
   const showBerryGuide = ref(false);
+  const emit = defineEmits(['zoomTo']);
 
 </script>
 
 <template>
-  <v-container>
-    <v-card variant="outlined"
-            class="bg-surface-bright mb-6 pa-4">
-      <h2 class="berry-title text-secondary">Mina bärfynd</h2>
-
+  <v-container>    
       <!--Berry Guide-->
       <v-row class="justify-end">
         <v-expand-transition>
@@ -31,11 +28,9 @@
       <!--Berry List-->
       <v-row>
         <v-col cols="12">
-          <BerryList />
+          <BerryList @zoomTo="$emit('zoomTo', $event)" />
         </v-col>
       </v-row>
-
-    </v-card>
   </v-container>
 </template>
 
