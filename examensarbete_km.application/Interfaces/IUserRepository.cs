@@ -7,4 +7,5 @@ public interface IUserRepository
     Task<User?> GetUserByEmailAsync(string email); 
     Task<User> RegisterNewUserAsync(User user);
     Task<User?> GetUserByUsernameAsync(string username);
+    Task<User?> GetUserByIdAsync(int userId);
 }

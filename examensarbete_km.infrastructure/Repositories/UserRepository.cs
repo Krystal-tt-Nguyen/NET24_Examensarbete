@@ -23,6 +23,13 @@ public class UserRepository(BerryContext context) : IUserRepository
         await context.SaveChangesAsync();
 
         return user;
+    }
 
+    public async Task<User?> GetUserByIdAsync(int userId)
+    {
+        return await context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .FirstOrDefaultAsync();
     }
 }

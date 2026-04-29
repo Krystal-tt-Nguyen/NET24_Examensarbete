@@ -21,7 +21,7 @@ public class UserService(IMapper mapper, IUserRepository userRepository, IUserVa
     }
     public async Task<ServiceResult<UserDto>> RegisterNewUserAsync(UserToCreateDto userToCreate)
     {
-        var isUserValid = await userValidator.ValidateUserToRegister(userToCreate);
+        var isUserValid = await userValidator.ValidateUserToRegisterAsync(userToCreate);
 
         if (!isUserValid.Valid)
         {

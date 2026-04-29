@@ -14,11 +14,6 @@ public class BerryRepository(BerryContext context) : IBerryRepository
         return berryLocation;
     }
 
-    public async Task<IEnumerable<BerryType?>> GetBerryTypesAsync()
-    {
-        return await context.BerryTypes.AsNoTracking().ToListAsync();
-    }
-
     public async Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId)
     {
         return await context.BerryLocations
@@ -26,4 +21,10 @@ public class BerryRepository(BerryContext context) : IBerryRepository
             .Where(x => x.UserId == userId)
             .ToListAsync();
     }
+
+    public async Task<IEnumerable<BerryType?>> GetBerryTypesAsync()
+    {
+        return await context.BerryTypes.AsNoTracking().ToListAsync();
+    }
+
 }

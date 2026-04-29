@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { BerryLocationDto } from '../models/BerryLocationDto';
 import type { BerryLocationToCreateDto } from '../models/BerryLocationToCreateDto';
 import type { BerryQuantityDto } from '../models/BerryQuantityDto';
 import type { BerryTypeDto } from '../models/BerryTypeDto';
@@ -42,6 +43,22 @@ export class BerryService {
             url: '/api/Berry/AddNewBerryLocation',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param userId
+     * @returns BerryLocationDto OK
+     * @throws ApiError
+     */
+    public static getApiBerryGetBerryLocationsForUser(
+        userId?: number | string,
+    ): CancelablePromise<Array<BerryLocationDto>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Berry/GetBerryLocationsForUser',
+            query: {
+                'userId': userId,
+            },
         });
     }
 }
