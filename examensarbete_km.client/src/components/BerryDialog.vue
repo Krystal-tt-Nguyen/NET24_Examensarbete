@@ -82,7 +82,12 @@
     }
 
     saveToDatabase();
-    emit('saved', { berryTypeId: inputForm.berryTypeId });
+    emit('saved', { 
+      berryTypeId: inputForm.berryTypeId,
+      dateFound: inputForm.dateFound,
+      name: inputForm.name 
+    });
+
     resetForm();
     closeDialog();
   };

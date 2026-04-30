@@ -190,13 +190,17 @@
     }
   };
 
-  function onBerrySaved(result: { berryTypeId: number }) {
+  function onBerrySaved(result: { berryTypeId: number, dateFound: string, name: string }) {
     if (lastDrawnFeature.value) {
-      lastDrawnFeature.value.set('berryTypeId', result.berryTypeId);
+      lastDrawnFeature.value.setProperties({
+        dateFound: result.dateFound, 
+        name: result.name,
+        berryTypeId: result.berryTypeId
+      });
+
       lastDrawnFeature.value.changed();
       lastDrawnFeature.value = null;
     }
-    isDrawMode.value = false;
   }
 
   const initialiseUserFeatures = async () => {
@@ -228,7 +232,6 @@
       vectorSource.removeFeature(lastDrawnFeature.value);
       lastDrawnFeature.value = null;
     }
-    isDrawMode.value = false;
   }
 
   watch(() => prop.targetZoomLocation, (newLocation ) => {

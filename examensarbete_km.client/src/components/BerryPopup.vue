@@ -47,6 +47,7 @@
 
   const prevPage = () => {currentPage.value > 1 ? currentPage.value-- : currentPage.value };
   const nextPage = () => { currentPage.value < prop.popupFeatures.length ? currentPage.value++ : currentPage.value };
+  const totalPages = computed(() => prop.popupFeatures.length);
 
   const closePopup = () => { emit('closePopup')}
 
@@ -61,34 +62,47 @@
           :key="f.id"
           class="popup">
 
-    <v-card-item>        
-      <v-card-title class="font-weight-bold popup-title pt-2">
-        <v-icon start icon="fa-solid fa-map-pin" size="x-small" color="primary"></v-icon>
-        {{ f.name }}
-      </v-card-title>
-
-      <template v-slot:append>
-        <div v-if="prop.popupFeatures.length > 1">
+    <v-card-item class="popup-bar">
+      <div class="d-flex align-center justify-space-between w-100">
+        <div v-show="prop.popupFeatures.length > 1" class="d-flex align-center">
           <v-btn icon="fa-solid fa-angle-left"
-                  variant="text"
-                  size="x-small"
-                  @click="prevPage"></v-btn>
+                 variant="text"
+                 size="x-small"
+                 color="text-muted"
+                 @click="prevPage"
+                 :disabled="currentPage <= 1"></v-btn>
+
+          <span class="mx-1 totalpages text-muted">
+            {{ currentPage }} / {{ totalPages }}
+          </span>
+
           <v-btn icon="fa-solid fa-angle-right"
-                  variant="text"
-                  size="x-small"
-                  @click="nextPage"></v-btn>
+                 variant="text"
+                 size="x-small"
+                 color="text-muted"
+                 @click="nextPage"
+                 :disabled="currentPage >= totalPages"></v-btn>
         </div>
-        <v-btn icon="fa-solid fa-xmark"
+
+        <v-btn class="ml-auto"
+               icon="fa-solid fa-xmark"
                variant="text"
                size="x-small"
                @click="closePopup"></v-btn>
-      </template>
+      </div>
+    </v-card-item>
+
+    <v-card-item>        
+      <v-card-title class="font-weight-bold popup-title pt-1">
+        <v-icon start icon="fa-solid fa-map-pin" size="x-small" color="primary"></v-icon>
+        {{ f.name }}
+      </v-card-title>    
     </v-card-item>
 
     <v-card-text>
       <v-list-item v-for="(value, label) in {
                        'Type': berryTypeMap.get(f.berryTypeId)?.name,
-                       'DateFound': f.dateFound.split('T')[0],
+                       'DateFound': f.dateFound ? f.dateFound.substring(0, 10) : 'Inget datum',
                        'Coord': `${f.coord[0]}, ${f.coord[1]}`
                        }"
                    :key="label"
@@ -108,11 +122,16 @@
     max-width: auto;
   }
 
+  .popup-bar {
+    max-height: 30px;
+  }
+
   .popup-title {
     font-size: 12px;
   }
 
-  .popup-text {
+  .popup-text, .totalpages {
     font-size: 10px;
   }
+
 </style>
