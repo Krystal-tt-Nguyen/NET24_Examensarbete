@@ -271,11 +271,11 @@
 
       const feature = map.value.forEachFeatureAtPixel(evt.pixel, (feature) => {
         const props = feature.getProperties();
-          existingfeatures.push({
-            ...props,
-            coord: toLonLat(evt.coordinate)
-          });
-        },
+        existingfeatures.push({
+          ...props,
+          coord: toLonLat(evt.coordinate)
+        });
+      },
         { hitTolerance: 10 }
       );
 
@@ -288,6 +288,7 @@
         overlay.setPosition(undefined);
       }
     });
+  };
 
   const onClosePopup = () => { overlay.setPosition(undefined); };
 
