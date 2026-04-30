@@ -6,7 +6,10 @@
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
 
-  const emit = defineEmits(['zoomTo']);
+  const emit = defineEmits<{
+    zoomTo: [location: BerryLocationDto]
+    berryLocationIdToDelete: [berryLocationId: number]
+  }>()
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const berryLocations = ref<BerryLocationDto[] | null>(null);
@@ -24,18 +27,20 @@
   // lägg till metoder för att: navigera till fynd, ta bort och redigera
 
   const deleteBerryLocation = async (berryLocation: BerryLocationDto) => {
-
-    console.log('berryLocation: ', berryLocation);
-
     try {
       const response = await api.Berry.deleteApiBerryDeleteBerryLocation(berryLocation.id, berryLocation.userId);
       if (response) {
+        if (berryLocation.id !== undefined) {
+          emit('berryLocationIdToDelete', Number(berryLocation.id))
+        }
         berryLocations.value = berryLocations.value?.filter(location => location.id !== berryLocation.id) ?? [];
+          
       }
-    } catch (e: any) {
-      const error = e as ApiError;
-      const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
     }
+    catch (e: any) {
+    const error = e as ApiError;
+    const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
+  }
   }
 
   const fetchBerryLocations = async () => {

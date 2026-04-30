@@ -4,7 +4,13 @@
   import BerryList from '../components/BerryList.vue';
 
   const showBerryGuide = ref(false);
-  const emit = defineEmits(['zoomTo']);
+
+  const emit = defineEmits<{
+   zoomTo: []
+   berryLocationIdToDelete: [berryLocationId: number]
+ }>()
+
+
 
 </script>
 
@@ -28,7 +34,8 @@
     <!--Berry List-->
     <v-row>
       <v-col cols="12">
-        <BerryList @zoomTo="$emit('zoomTo', $event)" />
+        <BerryList @zoomTo="$emit('zoomTo', $event)"
+                   @berryLocationIdToDelete="emit('berryLocationIdToDelete', $event)"/>
       </v-col>
     </v-row>
   </v-container>

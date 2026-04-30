@@ -1,11 +1,12 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { ref, nextTick } from 'vue'
   import BerryDialog from '../components/BerryDialog.vue'
   import BerryMapList from '../components/BerryMapList.vue'
   import BerryMap from '../components/BerryMap.vue';
   import type { BerryLocationDto } from '../api';
 
   const selectedLocation = ref<BerryLocationDto | null>(null);
+  const berryLocationIdToDelete = ref<number | null>(null);
 
   const handleZoom = (location: BerryLocationDto) => {
     if (selectedLocation.value?.berryTypeId === location.berryTypeId) {
@@ -16,21 +17,30 @@
     }
   }
 
+  const handleDelete = (id: number) => {
+    console.log('handleDelete called with id:', id)
+    berryLocationIdToDelete.value = id;
+    setTimeout(() => {
+      berryLocationIdToDelete.value = null;
+    }, 100);
+  }
+
 </script>
 
 <template>
   <v-container fluid>
     <v-row>
       <v-col cols="12" md="6">
-        <BerryMap :targetZoomLocation="selectedLocation"/>
-      </v-col>  
-      <v-col cols="12" md="6">
-        <BerryMapList @zoomTo="handleZoom" />
+        <BerryMap :targetZoomLocation="selectedLocation"
+                  :berryLocationIdToDelete="berryLocationIdToDelete" />
       </v-col>
-    </v-row>    
+      <v-col cols="12" md="6">
+        <BerryMapList @zoomTo="handleZoom"
+                      @berryLocationIdToDelete="handleDelete" />
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
 <style scoped>
-
 </style>

@@ -37,7 +37,17 @@
 
   const prop = defineProps<{
     targetZoomLocation: BerryLocationDto | null
+    berryLocationIdToDelete: number | null
   }>();
+
+  watch(() => prop.berryLocationIdToDelete, (idToDelete) => {
+    if (idToDelete === null) return
+
+    const featureToRemove = vectorSource.getFeatures().find(f => f.getId() === idToDelete)
+    if (featureToRemove) {
+      vectorSource.removeFeature(featureToRemove)
+    }
+  })
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
@@ -201,6 +211,7 @@
         { featureProjection: "EPSG:3857" }
       ) as Feature;
 
+      feature.setId(f.id);
       (feature as Feature).set('berryTypeId', f.berryTypeId);
       return feature;
     })
