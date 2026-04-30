@@ -70,8 +70,7 @@
   };
 
   const closeDialog = () => {
-    emit('update:modelValue', false);
-    emit('cancelSave');
+    emit('update:modelValue', false);    
   }
 
   const save = async () => {
@@ -87,6 +86,12 @@
     resetForm();
     closeDialog();
   };
+
+  const cancelSave = () => {
+    emit('cancelSave');
+    resetForm();
+    closeDialog();
+  }
 
   const saveToDatabase = async () => {
     Object.assign(newBerryLocation.value, inputForm);
@@ -148,7 +153,7 @@
             Registrera bärfynd
           </v-card-title>
 
-          <v-btn @click="closeDialog"
+          <v-btn @click="cancelSave"
                  icon="fa-solid fa-circle-xmark"
                  variant="text"
                  size="small">
@@ -215,7 +220,7 @@
 
         <!--Dialog buttons-->
         <v-card-actions class="justify-end">
-          <v-btn @click="closeDialog"
+          <v-btn @click="cancelSave"
                  color="secondary"
                  variant="outlined"
                  prepend-icon="fa-solid fa-xmark"
