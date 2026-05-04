@@ -18,7 +18,6 @@
   }
 
   const handleDelete = (id: number) => {
-    console.log('handleDelete called with id:', id)
     berryLocationIdToDelete.value = id;
     setTimeout(() => {
       berryLocationIdToDelete.value = null;
