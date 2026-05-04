@@ -71,8 +71,7 @@
   };
 
   const closeDialog = () => {
-    emit('update:modelValue', false);
-    emit('cancelSave');
+    emit('update:modelValue', false);    
   }
 
   const save = async () => {
@@ -88,6 +87,12 @@
     closeDialog();
   };
 
+  const cancelSave = () => {
+    emit('cancelSave');
+    resetForm();
+    closeDialog();
+  }
+
   const saveToDatabase = async () => {
     Object.assign(newBerryLocation.value, inputForm);
     newBerryLocation.value.geoJSON = JSON.stringify(inputForm.geoJSON);
@@ -95,7 +100,11 @@
       const response = await api.Berry.postApiBerryAddNewBerryLocation(newBerryLocation.value!);
       console.log('response i saveToDatabase: ', response)
       if (response?.id) {
-        emit('saved', { berryTypeId: inputForm.berryTypeId });
+        emit('saved', { 
+  berryTypeId: inputForm.berryTypeId,
+  dateFound: inputForm.dateFound,
+  name: inputForm.name 
+});
         emit('addToList', response)
       }
     } catch (e: any) {
@@ -153,7 +162,7 @@
             Registrera bärfynd
           </v-card-title>
 
-          <v-btn @click="closeDialog"
+          <v-btn @click="cancelSave"
                  icon="fa-solid fa-circle-xmark"
                  variant="text"
                  size="small">
@@ -220,7 +229,7 @@
 
         <!--Dialog buttons-->
         <v-card-actions class="justify-end">
-          <v-btn @click="closeDialog"
+          <v-btn @click="cancelSave"
                  color="secondary"
                  variant="outlined"
                  prepend-icon="fa-solid fa-xmark"

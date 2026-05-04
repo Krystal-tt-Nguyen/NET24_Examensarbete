@@ -7,6 +7,7 @@
   import VectorLayer from 'ol/layer/Vector';
   import { OSM } from 'ol/source';
   import VectorSource from 'ol/source/Vector';
+  import Overlay from 'ol/Overlay';
 
   import Feature from 'ol/Feature';
   import type { FeatureLike } from 'ol/Feature';
@@ -24,10 +25,11 @@
 
   import Draw from 'ol/interaction/Draw';
   import GeoJSON from 'ol/format/GeoJSON';
-  import { fromLonLat } from 'ol/proj';
+  import { fromLonLat, toLonLat } from 'ol/proj';
 
   import { computed, onMounted, ref, shallowRef, watch } from 'vue';
   import BerryDialog from '../components/BerryDialog.vue';
+  import BerryPopup from '../components/BerryPopup.vue';
 
   import { api } from '../api/api-client.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
@@ -52,6 +54,10 @@
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
   const lastDrawnFeature = shallowRef<Feature | null>(null);
+
+  let overlay: Overlay;
+  const popupContainer = ref<HTMLElement | null>(null);
+  const popupFeatures = ref<any[]>([]);
 
   const applyfeatureStyle: StyleFunction = (feature: FeatureLike): Style | Style[] | undefined => {
     const geometryType = feature.getGeometry()?.getType();
@@ -130,21 +136,24 @@
   const isBerryDialogOpen = ref(false);
   const drawnGeojson = ref<object | null>(null);
 
+  const isDrawMode = ref(false);
   const activeDraw = ref<string | null>(null);
   const drawInteraction = shallowRef<Draw | null>(null);
 
   const pointButtonText = computed(() => activeDraw.value === 'Point' ? 'Avbryt' : 'Nytt bärfynd');
   const polygonButtonText = computed(() => activeDraw.value === 'Polygon' ? 'Avbryt' : 'Nytt bärområde');
   
-  const showErrorSnackbar = ref(false);
+  const showErrorSnackbar = ref(false);  
 
-  function toggleDraw(type: string) {
+  function toggleDraw(type: string) {    
     if (!map.value) return;
 
     if (activeDraw.value === type) {  
       if (drawInteraction.value) {
         map.value.removeInteraction(drawInteraction.value);
         drawInteraction.value = null;
+        isDrawMode.value = false;
+        console.log("Drawmode efter avbryt: ", isDrawMode.value);
       }
       activeDraw.value = null;
       return;
@@ -156,13 +165,15 @@
     }
 
     activeDraw.value = type;
+    isDrawMode.value = true;
 
     drawInteraction.value = new Draw({
       source: vectorSource,
       type: type as any
     })    
 
-    map.value.addInteraction(drawInteraction.value);    
+    map.value.addInteraction(drawInteraction.value);
+    console.log("Drawmode efter ritläge:", isDrawMode.value);
 
     drawInteraction.value.on('drawend', (event) => {
       lastDrawnFeature.value = event.feature;
@@ -170,7 +181,7 @@
       drawnGeojson.value = format.writeFeatureObject(event.feature, {
         dataProjection: 'EPSG:4326',
         featureProjection: 'EPSG:3857'
-      });
+      });   
       isBerryDialogOpen.value = true;
     });    
   }
@@ -189,9 +200,14 @@
     }
   };
 
-  function onBerrySaved(result: { berryTypeId: number }) {
+  function onBerrySaved(result: { berryTypeId: number, dateFound: string, name: string }) {
     if (lastDrawnFeature.value) {
-      lastDrawnFeature.value.set('berryTypeId', result.berryTypeId);
+      lastDrawnFeature.value.setProperties({
+        dateFound: result.dateFound, 
+        name: result.name,
+        berryTypeId: result.berryTypeId
+      });
+
       lastDrawnFeature.value.changed();
       lastDrawnFeature.value = null;
     }
@@ -211,17 +227,20 @@
         { featureProjection: "EPSG:3857" }
       ) as Feature;
 
-      feature.setId(f.id);
-      (feature as Feature).set('berryTypeId', f.berryTypeId);
+      feature.set('id', f.id);
+      feature.set('name', f.name);
+      feature.set('berryTypeId', f.berryTypeId);
+      feature.set('dateFound', f.dateFound ? f.dateFound.split("T")[0] : f.dateFound);
+
       return feature;
     })
     vectorSource.addFeatures(features);
   }
 
-  const onCancleSaveLocation = () => {
+  const onCancelSaveLocation = () => {
     if (lastDrawnFeature.value) {
       vectorSource.removeFeature(lastDrawnFeature.value);
-      lastDrawnFeature.value = null
+      lastDrawnFeature.value = null;
     }
   }
 
@@ -256,10 +275,52 @@
     }    
   });
 
+
+  const enablePopupOnClick = () => {    
+    map.value.on('singleclick', function(evt) {
+      if (isDrawMode.value === true) return;
+
+      const existingfeatures: any[] = [];
+
+      const feature = map.value.forEachFeatureAtPixel(evt.pixel, (feature) => {
+        const props = feature.getProperties();
+        existingfeatures.push({
+          ...props,
+          coord: toLonLat(evt.coordinate)
+        });
+      },
+        { hitTolerance: 10 }
+      );
+
+      if (existingfeatures.length > 0) {
+        popupFeatures.value = existingfeatures;
+        overlay.setPosition(evt.coordinate);
+      }
+      else {
+        popupFeatures.value = [];
+        overlay.setPosition(undefined);
+      }
+    });
+  };
+
+  const onClosePopup = () => { overlay.setPosition(undefined); };
+
   onMounted(() => {
+    console.log("initial drawmode: ", isDrawMode.value);
     map.value.setTarget('map');
+
+    if (popupContainer.value) {
+        overlay = new Overlay({
+         element: popupContainer.value
+       });
+
+      map.value.addOverlay(overlay);
+    }
+
     fetchBerryTypes();
     initialiseUserFeatures();
+    enablePopupOnClick();
+    
   });
 
 </script>
@@ -288,7 +349,7 @@
   <BerryDialog v-model="isBerryDialogOpen"
                :geojson="drawnGeojson"
                @saved="onBerrySaved"
-               @cancelSave="onCancleSaveLocation">
+               @cancelSave="onCancelSaveLocation">
   </BerryDialog>
 
   <v-snackbar v-model="showErrorSnackbar"
@@ -300,12 +361,23 @@
               rounded="pill">
     Det gick inte att zooma till det valda bärområdet.
   </v-snackbar>
+
+  <div ref="popupContainer" class="popup">
+    <BerryPopup :popupFeatures="popupFeatures"
+                @closePopup="onClosePopup">
+    </BerryPopup>
+  </div>
+
 </template>
 
 <style scoped>
   .map {
     width: 100%;
     height: 400px;
+  }
+
+  .popup {
+      z-index: 99;
   }
 
   #buttonStyle {
