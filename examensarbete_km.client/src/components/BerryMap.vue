@@ -39,7 +39,25 @@
 
   const prop = defineProps<{
     targetZoomLocation: BerryLocationDto | null
+    berryLocationIdToDelete: number | null
   }>();
+
+  const emit = defineEmits<{
+  addToList: [location: BerryLocationDto]
+}>()
+
+  function onAddToList(newBerryLocation: BerryLocationDto){
+    emit('addToList', newBerryLocation)
+  }
+
+  watch(() => prop.berryLocationIdToDelete, (idToDelete) => {
+    if (idToDelete === null) return
+
+    const featureToRemove = vectorSource.getFeatures().find(f => String(f.getId()) === String(idToDelete))
+    if (featureToRemove) {
+      vectorSource.removeFeature(featureToRemove)
+    }
+  })
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
@@ -143,7 +161,6 @@
         map.value.removeInteraction(drawInteraction.value);
         drawInteraction.value = null;
         isDrawMode.value = false;
-        console.log("Drawmode efter avbryt: ", isDrawMode.value);
       }
       activeDraw.value = null;
       return;
@@ -163,7 +180,6 @@
     })    
 
     map.value.addInteraction(drawInteraction.value);
-    console.log("Drawmode efter ritläge:", isDrawMode.value);
 
     drawInteraction.value.on('drawend', (event) => {
       lastDrawnFeature.value = event.feature;
@@ -218,6 +234,7 @@
       ) as Feature;
 
       feature.set('id', f.id);
+      feature.setId(f.id);
       feature.set('name', f.name);
       feature.set('berryTypeId', f.berryTypeId);
       feature.set('dateFound', f.dateFound ? f.dateFound.split("T")[0] : f.dateFound);
@@ -296,7 +313,6 @@
   const onClosePopup = () => { overlay.setPosition(undefined); };
 
   onMounted(() => {
-    console.log("initial drawmode: ", isDrawMode.value);
     map.value.setTarget('map');
 
     if (popupContainer.value) {
@@ -339,7 +355,8 @@
   <BerryDialog v-model="isBerryDialogOpen"
                :geojson="drawnGeojson"
                @saved="onBerrySaved"
-               @cancelSave="onCancelSaveLocation">
+               @cancelSave="onCancelSaveLocation"
+               @addToList="onAddToList">
   </BerryDialog>
 
   <v-snackbar v-model="showErrorSnackbar"

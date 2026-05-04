@@ -2,9 +2,20 @@
   import { ref, onMounted } from 'vue';
   import BerryGuide from '../components/BerryGuide.vue';
   import BerryList from '../components/BerryList.vue';
+import type { BerryLocationDto } from '../api';
 
   const showBerryGuide = ref(false);
-  const emit = defineEmits(['zoomTo']);
+
+  const emit = defineEmits<{
+   zoomTo: []
+   berryLocationIdToDelete: [berryLocationId: number]
+ }>()
+
+ const prop = defineProps<{
+
+   newBerryLocation: BerryLocationDto | null
+ }>()
+
 
 </script>
 
@@ -28,7 +39,9 @@
     <!--Berry List-->
     <v-row>
       <v-col cols="12">
-        <BerryList @zoomTo="$emit('zoomTo', $event)" />
+        <BerryList @zoomTo="$emit('zoomTo', $event)"
+                   @berryLocationIdToDelete="emit('berryLocationIdToDelete', $event)"
+                   :newBerryLocation="prop.newBerryLocation"/>
       </v-col>
     </v-row>
   </v-container>

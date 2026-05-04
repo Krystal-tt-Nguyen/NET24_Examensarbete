@@ -1,12 +1,25 @@
 <script setup lang="ts">
-  import { ref, onMounted, computed } from 'vue';
+  import { ref, onMounted, computed, watch } from 'vue';
   import { api } from '../api/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
 
-  const emit = defineEmits(['zoomTo']);
+  const emit = defineEmits<{
+    zoomTo: [location: BerryLocationDto]
+    berryLocationIdToDelete: [berryLocationId: number]
+  }>()
+
+  const prop = defineProps<{
+    newBerryLocation: BerryLocationDto | null
+  }>()
+
+  watch(() => prop.newBerryLocation, (location) => {
+    if (location) {
+      berryLocations.value = [...(berryLocations.value ?? []), location]
+    }
+  })
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const berryLocations = ref<BerryLocationDto[] | null>(null);
@@ -24,18 +37,20 @@
   // lägg till metoder för att: navigera till fynd, ta bort och redigera
 
   const deleteBerryLocation = async (berryLocation: BerryLocationDto) => {
-
-    console.log('berryLocation: ', berryLocation);
-
     try {
       const response = await api.Berry.deleteApiBerryDeleteBerryLocation(berryLocation.id, berryLocation.userId);
       if (response) {
+        if (berryLocation.id !== undefined) {
+          emit('berryLocationIdToDelete', Number(berryLocation.id))
+        }
         berryLocations.value = berryLocations.value?.filter(location => location.id !== berryLocation.id) ?? [];
+          
       }
-    } catch (e: any) {
-      const error = e as ApiError;
-      const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
     }
+    catch (e: any) {
+    const error = e as ApiError;
+    const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
+  }
   }
 
   const fetchBerryLocations = async () => {
@@ -108,7 +123,7 @@
                    variant="text"
                    size="x-small"
                    color="info"
-                   @click="zoomOnClick(location)"/>
+                   @click="zoomOnClick(location)" />
           </v-col>
 
           <v-col cols="2"
@@ -120,14 +135,14 @@
                  class="d-flex align-center">
             <v-avatar :color="berryTypeMap.get(location.berryTypeId)?.colorCode"
                       size="10"
-                      class="ml-3" />           
+                      class="ml-3" />
           </v-col>
 
           <v-col cols="2" class="text-body-medium text-on-surface">
             {{ berryQuantityMap.get(location.quantityId)?.name ?? '?' }}
           </v-col>
 
-          <v-col cols="3" class="text-body-medium text-on-surface text-truncate">
+          <v-col cols="3" class="text-body-medium text-on-surface" style="white-space: normal; word-break: break-word;">
             {{ location.description }}
           </v-col>
 
@@ -147,7 +162,7 @@
                    variant="text"
                    size="x-small"
                    color="error"
-                   @click="deleteBerryLocation(location)"/>
+                   @click="deleteBerryLocation(location)" />
           </v-col>
 
         </v-row>
