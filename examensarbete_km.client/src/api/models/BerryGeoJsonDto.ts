@@ -6,5 +6,7 @@ export type BerryGeoJsonDto = {
     id: number | string;
     geoJson: string;
     berryTypeId: number | string;
+    name: string;
+    dateFound?: string;
 };
 
