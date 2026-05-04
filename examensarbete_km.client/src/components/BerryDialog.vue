@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ref, reactive, onMounted, watch } from 'vue'
   import { api } from '../api/api-client.ts';
-  import type { ApiError} from '../api/index.ts';
+  import type { ApiError } from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
   import type { BerryLocationToCreateDto } from '../api/models/BerryLocationToCreateDto.ts';
@@ -13,9 +13,10 @@
   }>();
 
   const emit = defineEmits([
-      'update:modelValue',
-      'saved',
-      'cancelSave',
+    'update:modelValue',
+    'saved',
+    'cancelSave',
+    'addToList'
   ]);
 
   watch(() => props.modelValue, (isOpen) => {
@@ -70,7 +71,7 @@
   };
 
   const closeDialog = () => {
-    emit('update:modelValue', false);    
+    emit('update:modelValue', false);
   }
 
   const save = async () => {
@@ -81,13 +82,7 @@
       inputForm.name = `Nytt ${berrytype}ställe_${inputForm.dateFound}`;
     }
 
-    saveToDatabase();
-    emit('saved', { 
-      berryTypeId: inputForm.berryTypeId,
-      dateFound: inputForm.dateFound,
-      name: inputForm.name 
-    });
-
+    await saveToDatabase();
     resetForm();
     closeDialog();
   };
@@ -103,6 +98,14 @@
     newBerryLocation.value.geoJSON = JSON.stringify(inputForm.geoJSON);
     try {
       const response = await api.Berry.postApiBerryAddNewBerryLocation(newBerryLocation.value!);
+      if (response?.id) {
+        emit('saved', {
+          berryTypeId: inputForm.berryTypeId,
+          dateFound: inputForm.dateFound,
+          name: inputForm.name
+        });
+        emit('addToList', response)
+      }
     } catch (e: any) {
       console.log('Gick ej att lägga till bärställe...');
     }
@@ -117,7 +120,7 @@
     } catch (e: any) {
       const error = e as ApiError;
       const errorMessage = error.body ?? 'Oväntat fel uppstod vid hämtning av bärtyper.';
-      console.log(errorMessage);  
+      console.log(errorMessage);
     }
   };
 
@@ -130,7 +133,7 @@
     } catch (e: any) {
       const error = e as ApiError;
       const errorMessage = error.body ?? 'Kunde inte hämta mängdalternativ för bärfynd.';
-      console.log(errorMessage);  
+      console.log(errorMessage);
     }
   };
 
@@ -192,7 +195,7 @@
                       :items="berryTypes"
                       item-title="name"
                       item-value="id"
-                      :rules="formRules"/>              
+                      :rules="formRules" />
           </v-col>
 
           <v-col cols="12">
@@ -211,7 +214,7 @@
                           type="date"
                           :max="today"
                           variant="outlined"
-                          color="primary"                          
+                          color="primary"
                           :rules="formRules" />
           </v-col>
 
@@ -248,15 +251,14 @@
 </template>
 
 <style scoped>
-  .berry-card-title{
+  .berry-card-title {
     min-height: 40px;
     opacity: 0.9;
-    font-weight: 600;   
+    font-weight: 600;
   }
 
-  .berry-form{
+  .berry-form {
     max-height: 75vh;
     overflow-y: auto;
   }
-
 </style>

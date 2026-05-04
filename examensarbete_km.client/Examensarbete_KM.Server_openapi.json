@@ -499,7 +499,8 @@
         "required": [
           "id",
           "geoJson",
-          "berryTypeId"
+          "berryTypeId",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -521,6 +522,13 @@
               "string"
             ],
             "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dateFound": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
