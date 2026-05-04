@@ -85,7 +85,7 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper,
 
     public async Task<ServiceResult<bool>> DeleteBerryLocationAsync(int berryLocationId, int userId)
     {
-        var validBerryLocation = await berryValidator.ValidateBerryLocationToDelete(berryLocationId);
+        var validBerryLocation = await berryValidator.ValidateBerryLocation(berryLocationId);
         if (!validBerryLocation.Valid)
         {
             return ServiceResult<bool>.Fail(ServiceError.NotFound, validBerryLocation.ErrorMessage);
@@ -102,5 +102,30 @@ public class BerryService(IBerryRepository berryRepository, IMapper mapper,
         berryLocation = berryRepository.DeleteBerryLocation(berryLocation!);
 
         return ServiceResult<bool>.Ok(true);
+    }
+
+    public async Task<ServiceResult<BerryLocationDto>> UpdateBerryLocationAsync(int userId, BerryLocationDto berryLocationToUpdate)
+    {
+        var validBerryLocation = await berryValidator.ValidateBerryLocation(berryLocationToUpdate.Id);
+        if (!validBerryLocation.Valid)
+        {
+            return ServiceResult<BerryLocationDto>.Fail(ServiceError.NotFound, validBerryLocation.ErrorMessage);
+        }
+
+        var berryLocation = await berryRepository.GetBerryLocationByIdAsync(berryLocationToUpdate.Id);
+
+        if (berryLocation!.UserId != userId)
+        {
+            return ServiceResult<BerryLocationDto>.Fail(ServiceError.Unauthorized, $"Du äger inte " +
+                $"detta bärställe.");
+        }
+
+        var berryLocationToUpdateEntity = mapper.Map<BerryLocation>(berryLocationToUpdate);
+
+        var updatedBerryLocation = await berryRepository.UpdateBerryLocationAsync(berryLocationToUpdateEntity);
+
+        var updatedBerryLocationDto = mapper.Map<BerryLocationDto>(updatedBerryLocation);
+
+        return ServiceResult<BerryLocationDto>.Ok(updatedBerryLocationDto);
     }
 }

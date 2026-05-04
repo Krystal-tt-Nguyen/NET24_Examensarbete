@@ -273,6 +273,69 @@
         }
       }
     },
+    "/api/Berry/UpdateBerryLocation": {
+      "put": {
+        "tags": [
+          "Berry"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BerryLocationDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BerryLocationDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BerryLocationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BerryLocationDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BerryLocationDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BerryLocationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Test/GetTestAutoGenApi": {
       "get": {
         "tags": [
@@ -499,7 +562,8 @@
         "required": [
           "id",
           "geoJson",
-          "berryTypeId"
+          "berryTypeId",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -521,6 +585,13 @@
               "string"
             ],
             "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dateFound": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

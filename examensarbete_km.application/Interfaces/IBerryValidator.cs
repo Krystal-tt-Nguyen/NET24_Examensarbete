@@ -5,5 +5,5 @@ namespace examensarbete_km.application.Interfaces;
 
 public interface IBerryValidator
 {
-    Task<ValidateResult> ValidateBerryLocationToDelete(int berryLocationId);
+    Task<ValidateResult> ValidateBerryLocation(int berryLocationId);
 }
