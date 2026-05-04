@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, onMounted, computed } from 'vue';
+  import { ref, onMounted, computed, watch } from 'vue';
   import { api } from '../api/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
@@ -10,6 +10,16 @@
     zoomTo: [location: BerryLocationDto]
     berryLocationIdToDelete: [berryLocationId: number]
   }>()
+
+  const prop = defineProps<{
+    newBerryLocation: BerryLocationDto | null
+  }>()
+
+  watch(() => prop.newBerryLocation, (location) => {
+    if (location) {
+      berryLocations.value = [...(berryLocations.value ?? []), location]
+    }
+  })
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const berryLocations = ref<BerryLocationDto[] | null>(null);
@@ -113,7 +123,7 @@
                    variant="text"
                    size="x-small"
                    color="info"
-                   @click="zoomOnClick(location)"/>
+                   @click="zoomOnClick(location)" />
           </v-col>
 
           <v-col cols="2"
@@ -125,14 +135,14 @@
                  class="d-flex align-center">
             <v-avatar :color="berryTypeMap.get(location.berryTypeId)?.colorCode"
                       size="10"
-                      class="ml-3" />           
+                      class="ml-3" />
           </v-col>
 
           <v-col cols="2" class="text-body-medium text-on-surface">
             {{ berryQuantityMap.get(location.quantityId)?.name ?? '?' }}
           </v-col>
 
-          <v-col cols="3" class="text-body-medium text-on-surface text-truncate">
+          <v-col cols="3" class="text-body-medium text-on-surface" style="white-space: normal; word-break: break-word;">
             {{ location.description }}
           </v-col>
 
@@ -152,7 +162,7 @@
                    variant="text"
                    size="x-small"
                    color="error"
-                   @click="deleteBerryLocation(location)"/>
+                   @click="deleteBerryLocation(location)" />
           </v-col>
 
         </v-row>

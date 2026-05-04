@@ -101,9 +101,9 @@
 
     <v-card-text>
       <v-list-item v-for="(value, label) in {
-                       'Type': berryTypeMap.get(f.berryTypeId)?.name,
-                       'DateFound': f.dateFound ? f.dateFound.substring(0, 10) : 'Inget datum',
-                       'Coord': `${f.coord[0]}, ${f.coord[1]}`
+                       'Bärtyp': berryTypeMap.get(f.berryTypeId)?.name,
+                       'Hittad': f.dateFound ? f.dateFound.substring(0, 10) : 'Inget datum',
+                       'Position': `${f.coord[0]}, ${f.coord[1]}`
                        }"
                    :key="label"
                    class="pa-0">

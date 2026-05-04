@@ -71,7 +71,7 @@
   };
 
   const closeDialog = () => {
-    emit('update:modelValue', false);    
+    emit('update:modelValue', false);
   }
 
   const save = async () => {
@@ -98,13 +98,12 @@
     newBerryLocation.value.geoJSON = JSON.stringify(inputForm.geoJSON);
     try {
       const response = await api.Berry.postApiBerryAddNewBerryLocation(newBerryLocation.value!);
-      console.log('response i saveToDatabase: ', response)
       if (response?.id) {
-        emit('saved', { 
-  berryTypeId: inputForm.berryTypeId,
-  dateFound: inputForm.dateFound,
-  name: inputForm.name 
-});
+        emit('saved', {
+          berryTypeId: inputForm.berryTypeId,
+          dateFound: inputForm.dateFound,
+          name: inputForm.name
+        });
         emit('addToList', response)
       }
     } catch (e: any) {
