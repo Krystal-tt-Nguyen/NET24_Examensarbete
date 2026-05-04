@@ -7,7 +7,7 @@
 
 <template>
 
-  <v-footer elevation="1" class="px-3 py-1">
+  <v-footer elevation="1" class="px-3 py-1 footer">
     <div class="d-flex w-100 align-center px-4">
       <div class="d-flex align-center ga-1">
         <!--KRYSTAL-->
@@ -56,6 +56,10 @@
 </template>
 
 <style scoped>
+  .footer{
+      max-height: 100px;
+  }
+
   .mehriPic :deep(img) {
     object-position: center 20%;
   }
