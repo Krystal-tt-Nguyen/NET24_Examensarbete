@@ -9,6 +9,7 @@
   const emit = defineEmits<{
     zoomTo: [location: BerryLocationDto]
     berryLocationIdToDelete: [berryLocationId: number]
+    updatedBerryLocation: [updatedBeryyLocation: BerryLocationDto]
   }>()
 
   const prop = defineProps<{
@@ -73,7 +74,6 @@
 
   const saveEdit = async (location: BerryLocationDto) => {
     const updated: BerryLocationDto = { ...location, ...editDraft.value}; 
-    console.log('hej')
     try {
       const response = await api.Berry.putApiBerryUpdateBerryLocation(updated, 1); //TODO: ändra till inloggade användarens id
       if (response) {
@@ -82,7 +82,7 @@
         ) ?? [];
         editingId.value = null;
         editDraft.value = {};
-
+        emit('updatedBerryLocation', response)
       }
     } catch (e: any) {
       const error = e as ApiError;

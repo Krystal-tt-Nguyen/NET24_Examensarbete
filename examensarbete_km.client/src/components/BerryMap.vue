@@ -40,10 +40,37 @@
   const prop = defineProps<{
     targetZoomLocation: BerryLocationDto | null
     berryLocationIdToDelete: number | null
+    updatedBerryLocation: BerryLocationDto | null
   }>();
 
+  watch(() => prop.updatedBerryLocation, (updatedBL) => {
+    if (!updatedBL) return
+
+    const feature = vectorSource.getFeatures().find(
+      f => String(f.getId()) === String(updatedBL.id)
+    );
+
+    if (feature) {
+      feature.set('berryTypeId', updatedBL.berryTypeId);
+      feature.changed();
+    }
+
+    const popupIndex = popupFeatures.value.findIndex(
+      f => String(f.id) === String(updatedBL.id)
+    );
+
+    if (popupIndex != -1) {
+      popupFeatures.value[popupIndex] = {
+        ...popupFeatures.value[popupIndex],
+        name: updatedBL.name,
+        berryTypeId: updatedBL.berryTypeId
+      }
+    }
+
+  })
+
   const emit = defineEmits<{
-  addToList: [location: BerryLocationDto]
+    addToList: [location: BerryLocationDto]
 }>()
 
   function onAddToList(newBerryLocation: BerryLocationDto){
