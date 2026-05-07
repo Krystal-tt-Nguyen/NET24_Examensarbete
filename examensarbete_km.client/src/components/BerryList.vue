@@ -25,6 +25,9 @@
   const berryLocations = ref<BerryLocationDto[] | null>(null);
   const berryQuantities = ref<BerryQuantityDto[]>([]);
 
+  const editingId = ref<number | null>(null);
+  const editDraft = ref<Partial<BerryLocationDto>>({});
+
   const berryTypeMap = computed(() =>
     new Map(berryTypes.value.map(bt => [bt.id, bt]))
   );
@@ -44,14 +47,52 @@
           emit('berryLocationIdToDelete', Number(berryLocation.id))
         }
         berryLocations.value = berryLocations.value?.filter(location => location.id !== berryLocation.id) ?? [];
-          
+
       }
     }
     catch (e: any) {
-    const error = e as ApiError;
-    const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
+      const error = e as ApiError;
+      const errorMessage = error.body ?? "Kunde inte ta bort bärställe";
+    }
   }
+
+  const startEdit = (location: BerryLocationDto) => {
+    editingId.value = Number(location.id) ?? null;
+    editDraft.value = {
+      name: location.name,
+      berryTypeId: Number(location.berryTypeId),
+      quantityId: Number(location.quantityId),
+      description: location.description
+    }
   }
+
+  const cancelEdit = () => {
+    editingId.value = null;
+    editDraft.value = {};
+  }
+
+  const saveEdit = async (location: BerryLocationDto) => {
+    const updated: BerryLocationDto = { ...location, ...editDraft.value}; 
+    console.log('hej')
+    try {
+      const response = await api.Berry.putApiBerryUpdateBerryLocation(updated, 1); //TODO: ändra till inloggade användarens id
+      if (response) {
+        berryLocations.value = berryLocations.value?.map(l =>
+          l.id === updated.id ? updated : l
+        ) ?? [];
+        editingId.value = null;
+        editDraft.value = {};
+
+      }
+    } catch (e: any) {
+      const error = e as ApiError;
+      const errorMessage = error.body ?? "Kunde inte spara ändringar";
+      console.log(errorMessage)
+    }
+  };
+
+
+
 
   const fetchBerryLocations = async () => {
     try {
@@ -88,6 +129,8 @@
   const zoomOnClick = (location: BerryLocationDto) => {
     emit('zoomTo', location)
   }
+
+
 
   onMounted(() => {
     fetchBerryTypes();
@@ -128,35 +171,93 @@
 
           <v-col cols="2"
                  class="text-body-medium text-on-surface">
-            {{ location.name }}
+            <v-text-field v-if="editingId === location.id"
+                          v-model="editDraft.name"
+                          density="compact"
+                          hide-details
+                          variant="outlined" />
+            <span v-else>{{ location.name }}</span>
           </v-col>
 
           <v-col cols="2"
                  class="d-flex align-center">
-            <v-avatar :color="berryTypeMap.get(location.berryTypeId)?.colorCode"
+            <v-select v-if="editingId === location.id"
+                      v-model="editDraft.berryTypeId"
+                      :items="berryTypes"
+                      item-value="id"
+                      item-title="name"
+                      density="compact"
+                      hide-details
+                      variant="outlined">
+              <!--Vad som visas i dropdownen-->
+              <template #item="{item, props}">
+                <v-list-item v-bind="props" title="">
+                  <template #prepend>
+                    <v-avatar size="10"
+                              class="ml-3"
+                              :color="item?.colorCode">
+                    </v-avatar>
+                  </template>
+                </v-list-item>
+              </template>
+              <!--Vad som visas innan man öppnar dropdownen-->
+              <template #selection="{item}">
+                <v-avatar size="10"
+                          class="ml-3"
+                          :color="item?.colorCode">
+                </v-avatar>
+              </template>
+            </v-select>
+            <v-avatar v-else
+                      :color="berryTypeMap.get(location.berryTypeId)?.colorCode"
                       size="10"
                       class="ml-3" />
           </v-col>
 
           <v-col cols="2" class="text-body-medium text-on-surface">
-            {{ berryQuantityMap.get(location.quantityId)?.name ?? '?' }}
+            <v-select v-if="editingId === location.id"
+                      v-model="editDraft.quantityId"
+                      :items="berryQuantities"
+                      item-value="id"
+                      item-title="name"
+                      density="compact"
+                      hide-details
+                      variant="outlined"/>
+            <span v-else>{{ berryQuantityMap.get(location.quantityId)?.name ?? '?' }}</span>
           </v-col>
 
           <v-col cols="3" class="text-body-medium text-on-surface" style="white-space: normal; word-break: break-word;">
-            {{ location.description }}
+            <v-text-field v-if="editingId === location.id"
+                          v-model="editDraft.description"
+                          density="compact"
+                          hide-details
+                          variant="outlined"/>
+            <span v-else>{{ location.description }}</span>
           </v-col>
 
           <v-col cols="2"
                  class="text-right">
-            <v-btn icon="fa-solid fa-pen-to-square"
+            <v-btn v-if="editingId !== location.id"
+                   icon="fa-solid fa-pen-to-square"
                    variant="text"
                    size="x-small"
-                   color="secondary" />
+                   color="secondary"
+                   @click="startEdit(location)" />
+
+            <v-btn v-if="editingId === location.id"
+                   icon="fa-solid fa-xmark"
+                   variant="text"
+                   size="x-small"
+                   color="warning"
+                   @click="cancelEdit"/>
+
 
             <v-btn icon="fa-solid fa-floppy-disk"
                    variant="text"
                    size="x-small"
-                   color="success" />
+                   color="success"
+                   :disabled="editingId !== location.id"
+                   @click="saveEdit(location)"/>
 
             <v-btn icon="fa-solid fa-trash-can"
                    variant="text"
@@ -172,9 +273,9 @@
 </template>
 
 <style scoped>
-  .berryLocationList{
-      height: 300px;
-      width: 100%;
-      overflow-y: auto;
+  .berryLocationList {
+    height: 300px;
+    width: 100%;
+    overflow-y: auto;
   }
 </style>
