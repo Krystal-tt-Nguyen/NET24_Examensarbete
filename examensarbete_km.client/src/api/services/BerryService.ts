@@ -47,53 +47,38 @@ export class BerryService {
         });
     }
     /**
-     * @param userId
      * @returns BerryGeoJsonDto OK
      * @throws ApiError
      */
-    public static getApiBerryFeaturesUser(
-        userId: number | string,
-    ): CancelablePromise<Array<BerryGeoJsonDto>> {
+    public static getApiBerryFeatures(): CancelablePromise<Array<BerryGeoJsonDto>> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/Berry/features/user/{userId}',
-            path: {
-                'userId': userId,
-            },
+            url: '/api/Berry/features',
         });
     }
     /**
-     * @param userId
      * @returns BerryLocationDto OK
      * @throws ApiError
      */
-    public static getApiBerryGetBerryLocationsForUser(
-        userId?: number | string,
-    ): CancelablePromise<Array<BerryLocationDto>> {
+    public static getApiBerryGetBerryLocationsForUser(): CancelablePromise<Array<BerryLocationDto>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/Berry/GetBerryLocationsForUser',
-            query: {
-                'userId': userId,
-            },
         });
     }
     /**
      * @param berryLocationId
-     * @param userId
      * @returns boolean OK
      * @throws ApiError
      */
     public static deleteApiBerryDeleteBerryLocation(
         berryLocationId?: number | string,
-        userId?: number | string,
     ): CancelablePromise<boolean> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/Berry/DeleteBerryLocation',
             query: {
                 'berryLocationId': berryLocationId,
-                'userId': userId,
             },
         });
     }
