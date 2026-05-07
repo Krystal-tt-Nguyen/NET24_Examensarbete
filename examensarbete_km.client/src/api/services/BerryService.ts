@@ -97,4 +97,24 @@ export class BerryService {
             },
         });
     }
+    /**
+     * @param requestBody
+     * @param userId
+     * @returns BerryLocationDto OK
+     * @throws ApiError
+     */
+    public static putApiBerryUpdateBerryLocation(
+        requestBody: BerryLocationDto,
+        userId?: number | string,
+    ): CancelablePromise<BerryLocationDto> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/Berry/UpdateBerryLocation',
+            query: {
+                'userId': userId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
 }

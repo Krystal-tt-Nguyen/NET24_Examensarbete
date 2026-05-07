@@ -43,4 +43,13 @@ public class BerryRepository(BerryContext context) : IBerryRepository
         return await context.BerryTypes.AsNoTracking().ToListAsync();
     }
 
+    public async Task<BerryLocation> UpdateBerryLocationAsync(BerryLocation berryLocation)
+    {
+        context.BerryLocations.Update(berryLocation);
+
+        await context.SaveChangesAsync();
+
+        return berryLocation;
+
+    }
 }

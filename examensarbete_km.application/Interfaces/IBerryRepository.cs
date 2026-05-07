@@ -10,5 +10,6 @@ public interface IBerryRepository
     Task<IEnumerable<BerryLocation>> GetBerryLocationsByUserIdAsync(int userId);
     BerryLocation DeleteBerryLocation(BerryLocation berryLocation);
     Task<BerryLocation?> GetBerryLocationByIdAsync(int berryLocationId);
+    Task<BerryLocation> UpdateBerryLocationAsync(BerryLocation berryLocation);
 }
 

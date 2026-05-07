@@ -12,5 +12,7 @@ public class BerryProfile : Profile
         CreateMap<BerryLocationToCreateDto, BerryLocation>();
         CreateMap<BerryLocation, BerryLocationDto>();
         CreateMap<BerryLocation, BerryGeoJsonDto>();
+        CreateMap<BerryLocationDto, BerryLocation>();
+        CreateMap<BerryLocation, BerryLocationDto>();
     }
 }

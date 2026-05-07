@@ -8,6 +8,11 @@
   const selectedLocation = ref<BerryLocationDto | null>(null);
   const berryLocationIdToDelete = ref<number | null>(null);
   const newBerryLocation = ref<BerryLocationDto | null>(null);
+  const updatedBerryLocation = ref<BerryLocationDto | null>(null)
+
+  const handleUpdateBerryLocation = (updatedBL: BerryLocationDto) => {
+    updatedBerryLocation.value = updatedBL;
+  }
 
   const handleAddToList = (location: BerryLocationDto) => {
     newBerryLocation.value = location;
@@ -37,11 +42,13 @@
       <v-col cols="12" md="6">
         <BerryMap :targetZoomLocation="selectedLocation"
                   :berryLocationIdToDelete="berryLocationIdToDelete"
+                  :updatedBerryLocation="updatedBerryLocation"
                   @addToList="handleAddToList"/>
       </v-col>
       <v-col cols="12" md="6">
         <BerryMapList @zoomTo="handleZoom"
                       @berryLocationIdToDelete="handleDelete"
+                      @updatedBerryLocation="handleUpdateBerryLocation"
                       :newBerryLocation="newBerryLocation"/>
       </v-col>
     </v-row>

@@ -12,7 +12,7 @@ public class BerryValidator(IBerryRepository berryRepository) : IBerryValidator
 
         return berryLocation != null;
     }
-    public async Task<ValidateResult> ValidateBerryLocationToDelete(int berryLocationId)
+    public async Task<ValidateResult> ValidateBerryLocation(int berryLocationId)
     {
         if (await DoesBerryLocationExist(berryLocationId))
         {
