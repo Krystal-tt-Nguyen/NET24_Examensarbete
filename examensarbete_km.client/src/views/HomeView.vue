@@ -9,14 +9,23 @@
     2: 'fa-solid fa-cloud-sun',
     3: 'fa-solid fa-cloud',
     45: 'fa-solid fa-smog',
+    48: 'fa-solid fa-smog',
     51: 'fa-solid fa-cloud-rain',
     53: 'fa-solid fa-cloud-rain',
     55: 'fa-solid fa-cloud-showers-heavy',
     61: 'fa-solid fa-cloud-rain',
     63: 'fa-solid fa-cloud-rain',
     65: 'fa-solid fa-cloud-showers-heavy',
+    66: 'fa-solid fa-cloud-rain',
+    67: 'fa-solid fa-cloud-showers-heavy',
+    71: 'fa-solid fa-snowflake',
+    73: 'fa-solid fa-snowflake',
+    75: 'fa-solid fa-snowflake',
     80: 'fa-solid fa-cloud-rain',
     81: 'fa-solid fa-cloud-showers-heavy',
+    82: 'fa-solid fa-cloud-showers-heavy',
+    85: 'fa-solid fa-snowflake',
+    86: 'fa-solid fa-snowflake',
     95: 'fa-solid fa-cloud-bolt',
   });
 
@@ -33,9 +42,16 @@
     61: 'Lätt regn',
     63: 'Regn',
     65: 'Kraftigt regn',
+    66: 'Lätt underkylt regn',
+    67: 'Kraftigt underkylt regn',
+    71: 'Lätt snöfall',
+    73: 'Snöfall',
+    75: 'Kraftigt snöfall',
     80: 'Lätta regnskurar',
     81: 'Regnskurar',
     82: 'Kraftiga regnskurar',
+    85: 'Lätta snöbyar',
+    86: 'Kraftiga snöbyar',
     95: 'Risk för åska',
   });
 
@@ -44,16 +60,16 @@
 
   const fetchWeather = async () => {
     try {
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=57.7072&longitude=11.9668&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto';
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=57.7072&longitude=11.9668&daily=temperature_2m_min,sunrise,sunset&current=weather_code,temperature_2m';
       const response = await fetch(url);
       const data = await response.json();
 
       weather.value = {
-        tempMax: data.daily.temperature_2m_max[0],
+        temp: data.current.temperature_2m,
         tempMin: data.daily.temperature_2m_min[0],
         sunrise: data.daily.sunrise[0].split('T')[1], 
         sunset: data.daily.sunset[0].split('T')[1],
-        code: data.daily.weather_code[0]
+        code: data.current.weather_code
       }
       isLoading.value = false;
 
@@ -137,7 +153,7 @@
             <v-row align="center" no-gutters>
               <v-col cols="8">
                 <div class="text-h4 font-weight-bold text-primary">
-                  {{ Math.round(weather.tempMax) }}°C
+                  {{ Math.round(weather.temp) }}°C
                 </div>
 
                 <div class="text-body-2 text-text-muted mb-1">
