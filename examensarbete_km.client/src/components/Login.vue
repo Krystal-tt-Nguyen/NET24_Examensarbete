@@ -42,14 +42,8 @@
     try {
       const response = await api.User.postApiUserLogin(loginForm.value);
 
-      if (response.token) {
-        localStorage.setItem('username', response.username);
-        localStorage.setItem('user_token', response.token);
-
-        userStorage.$patch({
-          username: response.username,
-          token: response.token,
-        });
+      if (response.token) {        
+        userStorage.login(response);
 
         snackbarText.value = `${response.username}`
         showSnackbar.value = true;
