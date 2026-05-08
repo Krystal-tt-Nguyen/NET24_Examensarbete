@@ -49,7 +49,7 @@
     quantityId: null,
     dateFound: today,
     berryTypeId: null,
-    userId: null,
+    userId: 0,
   };
 
   const newBerryLocation = ref<BerryLocationToCreateDto>({
@@ -58,7 +58,7 @@
     description: null,
     quantityId: '',
     dateFound: '',
-    userId: '',
+    userId: 0,
     berryTypeId: '',
   })
 
