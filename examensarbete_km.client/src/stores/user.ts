@@ -1,12 +1,10 @@
 
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router';
+import router from '@/router'
 
 
 export const useUserStore = defineStore('user', () => {
-  const router = useRouter();
-
   const username = ref(localStorage.getItem('username') || '');
   const token = ref(localStorage.getItem('user_token') || '');
 
