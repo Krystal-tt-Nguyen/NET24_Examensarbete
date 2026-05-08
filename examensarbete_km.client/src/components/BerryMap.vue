@@ -52,6 +52,7 @@
 
     if (feature) {
       feature.set('berryTypeId', updatedBL.berryTypeId);
+      feature.set('name', updatedBL.name);
       feature.changed();
     }
 
@@ -59,13 +60,14 @@
       f => String(f.id) === String(updatedBL.id)
     );
 
-    if (popupIndex != -1) {
+    if (popupIndex !== -1) {
       popupFeatures.value[popupIndex] = {
         ...popupFeatures.value[popupIndex],
         name: updatedBL.name,
         berryTypeId: updatedBL.berryTypeId
       }
-    }
+    } 
+
 
   })
 
