@@ -79,4 +79,13 @@ public class BerryController(IBerryService berryService) : ErrorHelper
 
         return FromResult(result);
     }
+
+    [HttpPut(nameof(UpdateBerryLocation))]
+    [ProducesResponseType(typeof(BerryLocationDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateBerryLocation(int userId, BerryLocationDto berryLocationDto)
+    {
+        var result = await berryService.UpdateBerryLocationAsync(userId, berryLocationDto);
+
+        return FromResult(result);
+    }
 }
