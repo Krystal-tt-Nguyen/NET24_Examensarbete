@@ -1,12 +1,18 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { api } from '../api/api-client.ts';
+  import { useRouter } from 'vue-router';
+  import { useUserStore } from '../stores/user.ts'
+
   import type { ApiError } from '../api/index.ts';
   import type { LoginDto } from '../api/models/LoginDto.ts';
   import loginImage from '@/components/icons/forrestSunlight.jpg'
-  
 
-  // Login inputform
+
+  const router = useRouter();
+  const userStorage = useUserStore();
+
+  // Login
   const isFormValid = ref(false)
   const loginForm = ref<LoginDto>({
     email: '',
@@ -27,18 +33,31 @@
   const showSnackbar = ref(false)
   const successSnackbar = ref(false)
   const snackbarText = ref('')
-  const timeout = ref(3000)
+  const timeout = ref(1500)
 
-  const login = async () => {    
+
+  const handleLogin = async () => {    
     if (!isFormValid.value) return;
 
     try {
-      const user = await api.User.postApiUserLogin(loginForm.value);     
+      const response = await api.User.postApiUserLogin(loginForm.value);
 
-      snackbarText.value = `${user.username}`
-      showSnackbar.value = true;
-      successSnackbar.value = true
-      
+      if (response.token) {
+        localStorage.setItem('username', response.username);
+        localStorage.setItem('user_token', response.token);
+
+        userStorage.$patch({
+          username: response.username,
+          token: response.token,
+        });
+
+        snackbarText.value = `${response.username}`
+        showSnackbar.value = true;
+        successSnackbar.value = true
+
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        router.push('/hem');
+      }
     } catch (e: any) {
       const error = e as ApiError;      
       const errorMessage = error.body ?? 'Oväntat fel vid inloggning.';
@@ -86,7 +105,7 @@
                 Upptäck, markera och spara dina bärfynd i skogen
               </p>
 
-              <v-form v-model="isFormValid" @submit.prevent="login">
+              <v-form v-model="isFormValid" @submit.prevent="handleLogin">
                 <v-text-field v-model="loginForm.email"
                               label="Email"
                               type="email"
@@ -108,7 +127,8 @@
                        color="primary"
                        block
                        :disabled="!isFormValid"
-                       class="text-none font-weight-bold mt-4">
+                       class="text-none font-weight-bold mt-4"
+                       >
                   Logga in
                 </v-btn>
 
