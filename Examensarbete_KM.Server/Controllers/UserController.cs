@@ -24,7 +24,7 @@ public class UserController(ITokenService tokenService, IUserService userService
         var token = tokenService.CreateToken(result.Data);
         return Ok(new
         {
-            User = result.Data,
+            Username = result.Data.Username,
             Token = token
         });
     }

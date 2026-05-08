@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import { ref, onMounted, computed } from 'vue';
+  import { useUserStore } from '../stores/user.ts'
 
-  const username = ref('test');
+  const userStorage = useUserStore();
+  const username = userStorage.username;
 
   const weatherIcons = ref<Record<number, string>>({
     0: 'fa-solid fa-sun',

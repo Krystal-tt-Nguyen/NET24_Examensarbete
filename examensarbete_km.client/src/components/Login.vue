@@ -2,6 +2,7 @@
   import { ref } from 'vue'
   import { api } from '../api/api-client.ts';
   import { useRouter } from 'vue-router';
+  import { useUserStore } from '../stores/user.ts'
 
   import type { ApiError } from '../api/index.ts';
   import type { LoginDto } from '../api/models/LoginDto.ts';
@@ -9,6 +10,7 @@
 
 
   const router = useRouter();
+  const userStorage = useUserStore();
 
   // Login
   const isFormValid = ref(false)
@@ -41,9 +43,15 @@
       const response = await api.User.postApiUserLogin(loginForm.value);
 
       if (response.token) {
-        localStorage.setItem('token', response.token);      
+        localStorage.setItem('username', response.username);
+        localStorage.setItem('user_token', response.token);
 
-        snackbarText.value = `${response.user.username}`
+        userStorage.$patch({
+          username: response.username,
+          token: response.token,
+        });
+
+        snackbarText.value = `${response.username}`
         showSnackbar.value = true;
         successSnackbar.value = true
 
