@@ -7,11 +7,14 @@
 		<SpaRoot>..\examensarbete_km.client</SpaRoot>
 		<SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
 		<SpaProxyServerUrl>https://localhost:64713</SpaProxyServerUrl>
+		<UserSecretsId>c8d17a55-6ead-425e-8b61-166d4d98b5d2</UserSecretsId>
+		
 		<OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)\..\examensarbete_km.client\</OpenApiDocumentsDirectory>
 		<OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.7" />
 		<PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.5">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -48,7 +51,6 @@
 			<Output TaskParameter="ExitCode" PropertyName="NpmExitCode" />
 		</Exec>
 		<Error Condition="'$(NpmExitCode)' != '0'" Text="Frontend codegen misslyckades!" />
-	</Target>
-	
+	</Target>	
 </Project>
 
