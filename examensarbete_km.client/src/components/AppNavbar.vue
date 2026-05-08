@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { useTheme } from 'vuetify'
-  import { computed } from 'vue';
+  import { computed, ref } from 'vue';
+  import { useRouter } from 'vue-router';
 
   import logoLight from '@/components/icons/berrygoLight.png'
   import logoDark from '@/components/icons/berrygoDark.png'
@@ -12,6 +13,21 @@
       theme.global.name.value = newvalue ? 'customDarkTheme' : 'customLightTheme'
     }
   })
+
+  const router = useRouter();
+  const isLoggedIn = ref(false);
+
+  const loginoutText = computed(() => isLoggedIn.value == true ? 'Logga ut' : 'Logga in');
+
+  const loginOut = () => {
+    if (isLoggedIn.value) {
+      isLoggedIn.value = false
+      router.push('/');
+    } else {
+      isLoggedIn.value = true;
+      router.push('/hem');
+    }
+  }
 
   const logoSrc = computed(() => {
   return theme.global.current.value.dark 
@@ -40,6 +56,7 @@
     <div class="d-flex align-center">
       <v-btn to="/hem" variant="text" class="mx-1">Hem</v-btn>
       <v-btn to="/karta" variant="text" class="mx-1">Karta</v-btn>
+      <v-btn variant="text" class="mx-1" @click="loginOut">{{loginoutText}}</v-btn>
 
       <v-switch v-model="isDark"
                 :true-icon="'fa-solid fa-moon'"
