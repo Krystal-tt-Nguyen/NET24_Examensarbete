@@ -18,7 +18,7 @@ public class BerryController(IBerryService berryService) : ErrorHelper
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userIdClaim))
         {
-            throw new UnauthorizedAccessException("Användar-ID saknas i din token.");
+            throw new UnauthorizedAccessException("Ogiltig eller saknad token.");
         }
         return int.Parse(userIdClaim);
     }
@@ -82,8 +82,9 @@ public class BerryController(IBerryService berryService) : ErrorHelper
 
     [HttpPut(nameof(UpdateBerryLocation))]
     [ProducesResponseType(typeof(BerryLocationDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> UpdateBerryLocation(int userId, BerryLocationDto berryLocationDto)
+    public async Task<IActionResult> UpdateBerryLocation(BerryLocationDto berryLocationDto)
     {
+        var userId = GetAuthenticatedUserId();
         var result = await berryService.UpdateBerryLocationAsync(userId, berryLocationDto);
 
         return FromResult(result);

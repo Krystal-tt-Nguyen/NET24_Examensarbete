@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import { ref, reactive, onMounted, watch } from 'vue'
   import { api } from '../api/api-client.ts';
+  import { useUserStore } from '../stores/user.ts'
   import type { ApiError } from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryQuantityDto } from '../api/models/BerryQuantityDto.ts';
   import type { BerryLocationToCreateDto } from '../api/models/BerryLocationToCreateDto.ts';
 
+  const userStore = useUserStore();
 
   const props = defineProps<{
     modelValue: boolean,
@@ -47,7 +49,7 @@
     quantityId: null,
     dateFound: today,
     berryTypeId: null,
-    userId: 1, // TODO: tillfäligt hårdkodad. När auth är implementerad, ändra till inloggad användares id
+    userId: 0,
   };
 
   const newBerryLocation = ref<BerryLocationToCreateDto>({
@@ -56,7 +58,7 @@
     description: null,
     quantityId: '',
     dateFound: '',
-    userId: '',
+    userId: 0,
     berryTypeId: '',
   })
 

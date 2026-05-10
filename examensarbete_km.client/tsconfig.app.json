@@ -6,9 +6,11 @@
     // Extra safety for array and object lookups, but may have false positives.
     "noUncheckedIndexedAccess": true,
 
+    "types": [ "vite/client" ],
+
     // Path mapping for cleaner imports.
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [ "./src/*" ]
     },
 
     // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.

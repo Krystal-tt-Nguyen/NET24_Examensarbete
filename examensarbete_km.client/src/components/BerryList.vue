@@ -37,12 +37,9 @@
     new Map(berryQuantities.value.map(bt => [bt.id, bt]))
   );
 
-  // Hämta data från api här ...
-  // lägg till metoder för att: navigera till fynd, ta bort och redigera
-
   const deleteBerryLocation = async (berryLocation: BerryLocationDto) => {
     try {
-      const response = await api.Berry.deleteApiBerryDeleteBerryLocation(berryLocation.id, berryLocation.userId);
+      const response = await api.Berry.deleteApiBerryDeleteBerryLocation(berryLocation.id);
       if (response) {
         if (berryLocation.id !== undefined) {
           emit('berryLocationIdToDelete', Number(berryLocation.id))
@@ -75,7 +72,7 @@
   const saveEdit = async (location: BerryLocationDto) => {
     const updated: BerryLocationDto = { ...location, ...editDraft.value}; 
     try {
-      const response = await api.Berry.putApiBerryUpdateBerryLocation(updated, 1); //TODO: ändra till inloggade användarens id
+      const response = await api.Berry.putApiBerryUpdateBerryLocation(updated);
       if (response) {
         berryLocations.value = berryLocations.value?.map(l =>
           l.id === updated.id ? updated : l
@@ -96,7 +93,7 @@
 
   const fetchBerryLocations = async () => {
     try {
-      const response = await api.Berry.getApiBerryGetBerryLocationsForUser(1); //TODO: skicka in id för inloggad användare
+      const response = await api.Berry.getApiBerryGetBerryLocationsForUser();
       berryLocations.value = response;
     } catch (e: any) {
       const error = e as ApiError;
