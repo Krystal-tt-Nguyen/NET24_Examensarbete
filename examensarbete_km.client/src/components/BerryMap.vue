@@ -249,9 +249,7 @@
   }
 
   const initialiseUserFeatures = async () => {
-    // TODO: Byt ut hårdkodat userId = 1 mot inloggad användare när autentisering är på plats
-    const userId = 1;
-    const userFeatures = await api.Berry.getApiBerryFeaturesUser(userId);
+    const userFeatures = await api.Berry.getApiBerryFeatures();
     
     vectorSource.clear();
 
