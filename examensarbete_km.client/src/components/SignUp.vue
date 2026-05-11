@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { api } from '../api/api-client.ts';
+  import { api } from '../apiclient/api-client.ts';
   import { useRouter } from 'vue-router';
   import type { ApiError } from '../api/index.ts';
   import type { UserToCreateDto } from '../api/models/UserToCreateDto.ts';
