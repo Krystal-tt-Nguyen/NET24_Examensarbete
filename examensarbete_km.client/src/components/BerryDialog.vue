@@ -101,11 +101,7 @@
     try {
       const response = await api.Berry.postApiBerryAddNewBerryLocation(newBerryLocation.value!);
       if (response?.id) {
-        emit('saved', {
-          berryTypeId: inputForm.berryTypeId,
-          dateFound: inputForm.dateFound,
-          name: inputForm.name
-        });
+        emit('saved', response);
         emit('addToList', response)
       }
     } catch (e: any) {
