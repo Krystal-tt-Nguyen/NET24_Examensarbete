@@ -31,7 +31,7 @@
   import BerryDialog from '../components/BerryDialog.vue';
   import BerryPopup from '../components/BerryPopup.vue';
 
-  import { api } from '../api/api-client.ts';
+  import { api } from '../apiclient/api-client.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
   import type { ApiError } from '../api/index.ts';
@@ -42,51 +42,10 @@
     berryLocationIdToDelete: number | null
     updatedBerryLocation: BerryLocationDto | null
   }>();
-
-  watch(() => prop.updatedBerryLocation, (updatedBL) => {
-    if (!updatedBL) return
-
-    const feature = vectorSource.getFeatures().find(
-      f => String(f.getId()) === String(updatedBL.id)
-    );
-
-    if (feature) {
-      feature.set('berryTypeId', updatedBL.berryTypeId);
-      feature.set('name', updatedBL.name);
-      feature.changed();
-    }
-
-    const popupIndex = popupFeatures.value.findIndex(
-      f => String(f.id) === String(updatedBL.id)
-    );
-
-    if (popupIndex !== -1) {
-      popupFeatures.value[popupIndex] = {
-        ...popupFeatures.value[popupIndex],
-        name: updatedBL.name,
-        berryTypeId: updatedBL.berryTypeId
-      }
-    } 
-
-
-  })
-
+ 
   const emit = defineEmits<{
     addToList: [location: BerryLocationDto]
-}>()
-
-  function onAddToList(newBerryLocation: BerryLocationDto){
-    emit('addToList', newBerryLocation)
-  }
-
-  watch(() => prop.berryLocationIdToDelete, (idToDelete) => {
-    if (idToDelete === null) return
-
-    const featureToRemove = vectorSource.getFeatures().find(f => String(f.getId()) === String(idToDelete))
-    if (featureToRemove) {
-      vectorSource.removeFeature(featureToRemove)
-    }
-  })
+  }>()  
 
   const berryTypes = ref<BerryTypeDto[]>([]);
   const vectorSource = new VectorSource();
@@ -235,17 +194,19 @@
     }
   };
 
-  function onBerrySaved(result: { berryTypeId: number, dateFound: string, name: string }) {
+  function onBerrySaved(result: BerryLocationDto) {
     if (lastDrawnFeature.value) {
       lastDrawnFeature.value.setProperties({
+        id: result.id,
         dateFound: result.dateFound, 
         name: result.name,
-        berryTypeId: result.berryTypeId
+        berryTypeId: result.berryTypeId,
       });
 
       lastDrawnFeature.value.changed();
       lastDrawnFeature.value = null;
     }
+    vectorSource.forEachFeature(f => console.log(f))
   }
 
   const initialiseUserFeatures = async () => {
@@ -309,6 +270,51 @@
     }    
   });
 
+  function onAddToList(newBerryLocation: BerryLocationDto) {
+    emit('addToList', newBerryLocation)
+  }
+
+  watch(() => prop.updatedBerryLocation, (updatedBL) => {
+    if (!updatedBL) return
+
+    const feature = vectorSource.getFeatures().find(f => {
+      const featureId = f.get('id');
+      return String(featureId) === String(updatedBL.id);
+    });
+
+    if (feature) {
+      feature.set('berryTypeId', updatedBL.berryTypeId);
+      feature.set('name', updatedBL.name);
+      feature.changed();
+    }
+
+    const popupIndex = popupFeatures.value.findIndex(
+      f => String(f.id) === String(updatedBL.id)
+    );
+
+    if (popupIndex !== -1) {
+      popupFeatures.value[popupIndex] = {
+        ...popupFeatures.value[popupIndex],
+        name: updatedBL.name,
+        berryTypeId: updatedBL.berryTypeId
+      }
+    }
+  })
+
+  watch(() => prop.berryLocationIdToDelete, (idToDelete) => {
+    if (idToDelete === null) return
+
+    vectorSource.forEachFeature(f => console.log(f));
+
+    const featureToRemove = vectorSource.getFeatures().find(f => {
+      const featureId = f.get('id');
+      return String(featureId) === String(idToDelete);
+    });
+
+    if (featureToRemove) {
+      vectorSource.removeFeature(featureToRemove)
+    }
+  })
 
   const enablePopupOnClick = () => {    
     map.value.on('singleclick', function(evt) {

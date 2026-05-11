@@ -1,9 +1,12 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import { api } from '../api/api-client.ts';
+  import { useRouter } from 'vue-router';
   import type { ApiError } from '../api/index.ts';
   import type { UserToCreateDto } from '../api/models/UserToCreateDto.ts';
   import signupImage from '@/components/icons/signupImage.jpg';
+
+  const router = useRouter();
 
   const isFormValid = ref(false);
   const registerForm = ref<UserToCreateDto>({
@@ -38,7 +41,7 @@
   const showSnackbar = ref(false);
   const successSnackbar = ref(false);
   const snackbarText = ref('');
-  const timeout = ref(3000);
+  const timeout = ref(1500);
 
   const register = async () => {
     if (!isFormValid.value) return;
@@ -46,9 +49,12 @@
     try {
       const user = await api.User.postApiUserRegister(registerForm.value);
 
-      snackbarText.value = `Välkommen, ${user.username}!`;
+      snackbarText.value = 'Kontot skapat, vänligen logga in!';
       showSnackbar.value = true;
       successSnackbar.value = true;
+
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      router.push('/');
 
     } catch (e: any) {
       const error = e as ApiError;
