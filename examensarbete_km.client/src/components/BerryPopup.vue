@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { onMounted, ref, defineProps, defineEmits, computed } from 'vue';
-  import { api } from '../api/api-client.ts';
+  import { api } from '../apiclient/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
 

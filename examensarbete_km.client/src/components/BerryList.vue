@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ref, onMounted, computed, watch } from 'vue';
-  import { api } from '../api/api-client.ts';
+  import { api } from '../apiclient/api-client.ts';
   import type { ApiError } from '../api/index.ts';
   import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';

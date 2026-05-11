@@ -31,7 +31,7 @@
   import BerryDialog from '../components/BerryDialog.vue';
   import BerryPopup from '../components/BerryPopup.vue';
 
-  import { api } from '../api/api-client.ts';
+  import { api } from '../apiclient/api-client.ts';
   import type { BerryTypeDto } from '../api/models/BerryTypeDto.ts';
   import type { BerryLocationDto } from '../api/models/BerryLocationDto.ts';
   import type { ApiError } from '../api/index.ts';

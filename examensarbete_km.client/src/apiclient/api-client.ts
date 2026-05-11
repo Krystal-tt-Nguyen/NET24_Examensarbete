@@ -1,7 +1,7 @@
-import { OpenAPI } from './core/OpenAPI.ts'
+import { OpenAPI } from '../api/core/OpenAPI.ts'
 import { useUserStore } from '../stores/user.ts';
-import { BerryService } from './index';
-import { UserService } from './index';
+import { BerryService } from '../api/index';
+import { UserService } from '../api/index';
 
 OpenAPI.BASE = import.meta.env.VITE_API_BASE_URL;
 
