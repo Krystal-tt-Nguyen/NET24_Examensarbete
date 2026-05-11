@@ -43,14 +43,14 @@
       const response = await api.User.postApiUserLogin(loginForm.value);
 
       if (response.token) {        
-        userStorage.login(response);
-
         snackbarText.value = `${response.username}`
         showSnackbar.value = true;
         successSnackbar.value = true
 
         await new Promise(resolve => setTimeout(resolve, 1500));
-        router.push('/hem');
+
+        userStorage.login(response);
+
       }
     } catch (e: any) {
       const error = e as ApiError;      
